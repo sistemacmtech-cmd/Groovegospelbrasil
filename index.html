@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#090712" />
-<title>Groove Brasil PWA — Samuel &amp; Clenilson Edition</title>
+<title>Groove Brasil</title>
 <style>
   :root {
     --bg: #090712;
@@ -30,13 +30,12 @@
   }
   .screen.active { display: flex; }
 
-  .brand { text-align: center; margin: 4px 0 12px; }
+  .brand { text-align: center; margin: 8px 0 14px; }
   .brand h1 {
-    margin: 0; font-size: 1.65rem; letter-spacing: 0.6px; text-transform: uppercase;
+    margin: 0; font-size: 1.75rem; letter-spacing: 0.8px; text-transform: uppercase;
     background: linear-gradient(90deg, #ff9f1c, #ff3b5c, #22e55f, #2998ff);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.82rem; }
 
   .card {
     width: 100%; max-width: 520px; background: rgba(20, 17, 36, 0.94);
@@ -49,25 +48,20 @@
     display: flex; justify-content: space-between; align-items: center;
   }
 
-  .inst-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .inst-btn {
-    background: #1d1933; border: 2px solid transparent; color: var(--text);
-    border-radius: 12px; padding: 10px 6px; font-weight: 800; font-size: 0.86rem;
-    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  .bass-badge {
+    background: #163136; border: 2px solid var(--accent); color: var(--text);
+    border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 0.92rem;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
   }
-  .inst-btn span.ico { font-size: 1.4rem; }
-  .inst-btn.selected { border-color: var(--accent); background: #163136; }
+  .bass-badge span.ico { font-size: 1.4rem; }
 
   .file-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .file-label {
-    flex: 1; min-width: 210px;
+    width: 100%;
     background: linear-gradient(135deg, #24193d, #162b3d);
-    border: 1px dashed #38bdf8; border-radius: 12px; padding: 11px;
-    cursor: pointer; font-size: 0.84rem; font-weight: 800; color: #e0f2fe;
+    border: 1px dashed #38bdf8; border-radius: 12px; padding: 12px;
+    cursor: pointer; font-size: 0.86rem; font-weight: 800; color: #e0f2fe;
     display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-  .file-label.secondary-upload {
-    border-color: #f59e0b; background: linear-gradient(135deg, #2c1b29, #1d1834); color: #fef3c7;
   }
   input[type="file"] { display: none; }
 
@@ -181,39 +175,33 @@
 <!-- MENU -->
 <div id="menu-screen" class="screen active">
   <div class="brand">
-    <h1>Groove Brasil PWA</h1>
-    <p>Samuel &amp; Clenilson • Música sob demanda • Trilhas no ritmo • 1% a 100%</p>
+    <h1>Groove Brasil</h1>
   </div>
 
   <div class="card">
-    <div class="card-title">1. Escolha o Instrumento</div>
-    <div class="inst-grid" id="instGrid">
-      <button class="inst-btn selected" data-inst="bass"><span class="ico">🎸</span><span>Baixo</span></button>
-      <button class="inst-btn" data-inst="drums"><span class="ico">🥁</span><span>Bateria</span></button>
-      <button class="inst-btn" data-inst="guitar"><span class="ico">⚡</span><span>Guitarra</span></button>
+    <div class="card-title">1. Instrumento</div>
+    <div class="bass-badge">
+      <span class="ico">🎸</span>
+      <span>Contrabaixo (4 Cordas: E • A • D • G)</span>
     </div>
   </div>
 
   <div class="card">
     <div class="card-title">
-      <span>2. Músicas e Fundo da Galeria</span>
+      <span>2. Músicas da Galeria (1 Fase por Música)</span>
       <span id="trackCount" style="color:var(--accent);">0 salvas</span>
     </div>
     <div class="file-row">
       <label class="file-label" for="audioFileInput">
-        <span>📂</span><span>Carregar Música (MP3, WAV, OGG, M4A)</span>
+        <span>📂</span><span>Carregar Música da Galeria (MP3, WAV, OGG, M4A)</span>
       </label>
       <input type="file" id="audioFileInput" accept="audio/*" multiple />
-      <label class="file-label secondary-upload" for="bgFileInput">
-        <span>🖼️</span><span>Trocar Fundo</span>
-      </label>
-      <input type="file" id="bgFileInput" accept="image/*" />
     </div>
     <div class="track-list" id="trackList"></div>
   </div>
 
   <div class="card" id="phasesCard">
-    <div class="card-title">3. Fases Brasileiras</div>
+    <div class="card-title">3. Fases Brasileiras (10 Cenários)</div>
     <div class="phase-list" id="phaseList"></div>
   </div>
 
@@ -230,7 +218,7 @@
       </div>
       <span class="section-badge" id="sectionBadge">Intro</span>
       <div class="hud-stats">
-        <div>NOTA <b id="pctHud">1%</b></div>
+        <div>NOTA <b id="scoreHud">0</b>/100</div>
         <div>COMBO <b id="comboHud">0</b></div>
       </div>
     </div>
@@ -249,12 +237,12 @@
   <div class="hex-bar" id="hexBar"></div>
 </div>
 
-<!-- AVALIAÇÃO FINAL (1% A 100%) -->
+<!-- AVALIAÇÃO FINAL (0 A 100) -->
 <div class="modal" id="winModal">
   <div class="modal-box">
     <h2 style="margin:0;color:var(--accent);">Música Concluída!</h2>
     <p id="winSubtitle" style="margin:4px 0 0;color:var(--muted);font-size:0.84rem;"></p>
-    <div class="score-pct" id="finalPct">1%</div>
+    <div class="score-pct" id="finalScore">0 / 100</div>
     <div id="finalRank" style="font-weight:800;color:var(--warn);margin-bottom:8px;"></div>
     <div class="modal-stats">
       <div class="stat-pill"><span>Acertos</span><strong id="winHits">0</strong></div>
@@ -262,17 +250,18 @@
       <div class="stat-pill"><span>Combo Máx.</span><strong id="winCombo">0</strong></div>
     </div>
     <div class="modal-actions">
-      <button class="btn-primary" id="retryBtn">Tocar Novamente</button>
+      <button class="btn-primary" id="nextPhaseBtn">Próxima Fase ▶</button>
+      <button class="btn-secondary" id="retryBtn">Tocar Novamente</button>
       <button class="btn-secondary" id="winMenuBtn">Voltar ao Menu</button>
     </div>
   </div>
 </div>
 
 <script>
-// ========== PWA MANIFEST + SERVICE WORKER ==========
+// ========== MANIFEST + SERVICE WORKER ==========
 (() => {
   const manifest = {
-    name: "Groove Brasil PWA",
+    name: "Groove Brasil",
     short_name: "GrooveBR",
     start_url: ".",
     display: "standalone",
@@ -297,7 +286,7 @@
 
   if ("serviceWorker" in navigator) {
     const sw = `
-      const C = "groove-samuel-clenilson-v1";
+      const C = "groove-brasil-bass-v2";
       self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(["./"]))));
       self.addEventListener("fetch", e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
     `;
@@ -305,15 +294,14 @@
   }
 })();
 
-// ========== INDEXEDDB (MÚSICAS E FUNDO SALVOS) ==========
-const DB_NAME = "GrooveBrasilDuoDB";
+// ========== INDEXEDDB (MÚSICAS SALVAS) ==========
+const DB_NAME = "GrooveBrasilBassDB";
 function openDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = e => {
       const db = e.target.result;
       if (!db.objectStoreNames.contains("tracks")) db.createObjectStore("tracks", { keyPath: "id" });
-      if (!db.objectStoreNames.contains("assets")) db.createObjectStore("assets", { keyPath: "id" });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -337,15 +325,6 @@ async function dbGetAll(store) {
     req.onerror = () => reject(req.error);
   });
 }
-async function dbGet(store, id) {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(store, "readonly");
-    const req = tx.objectStore(store).get(id);
-    req.onsuccess = () => resolve(req.result || null);
-    req.onerror = () => reject(req.error);
-  });
-}
 async function dbDelete(store, id) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -356,28 +335,60 @@ async function dbDelete(store, id) {
   });
 }
 
-// ========== DADOS ==========
-const INSTRUMENTS = {
-  bass:   { name: "Baixo",    lanes: 4, labels: ["E", "A", "D", "G"], keys: ["a", "s", "d", "f"], alt: ["1", "2", "3", "4"], hints: ["A / 1", "S / 2", "D / 3", "F / 4"], colors: ["#ff3b5c", "#22e55f", "#2998ff", "#ffd426"] },
-  drums:  { name: "Bateria",  lanes: 2, labels: ["L", "R"],           keys: ["a", "d"],           alt: ["arrowleft", "arrowright"], hints: ["A / ←", "D / →"], colors: ["#2998ff", "#ff3b5c"] },
-  guitar: { name: "Guitarra", lanes: 4, labels: ["G", "B", "E", "A"], keys: ["a", "s", "d", "f"], alt: ["1", "2", "3", "4"], hints: ["A / 1", "S / 2", "D / 3", "F / 4"], colors: ["#ff3b5c", "#22e55f", "#2998ff", "#ffd426"] }
+// ========== DADOS (APENAS BAIXO & 10 FASES COM AS 10 CENAS) ==========
+const BASS_CONFIG = {
+  name: "Baixo",
+  lanes: 4,
+  labels: ["E", "A", "D", "G"],
+  keys: ["a", "s", "d", "f"],
+  alt: ["1", "2", "3", "4"],
+  hints: ["A / 1", "S / 2", "D / 3", "F / 4"],
+  colors: ["#ff3b5c", "#22e55f", "#2998ff", "#ffd426"]
 };
-const PHASES = [
-  { id: 0, name: "1. Sertanejo Raiz", bpm: 78,  duration: 60, density: 0.45 },
-  { id: 1, name: "2. Pop Nacional",   bpm: 94,  duration: 68, density: 0.58 },
-  { id: 2, name: "3. Bossa Nova",     bpm: 108, duration: 74, density: 0.68 },
-  { id: 3, name: "4. Samba",          bpm: 120, duration: 80, density: 0.78 },
-  { id: 4, name: "5. Forró",          bpm: 134, duration: 86, density: 0.86 },
-  { id: 5, name: "6. Rock Nacional",  bpm: 148, duration: 92, density: 0.94 }
+
+// Ordem das 10 imagens enviadas (1 por fase)
+const STAGE_FILES = [
+  "1000434467.jpg", // Fase 1: Ensaio em Casa (Baixo Azul)
+  "1000434466.jpg", // Fase 2: Pôr do Sol Urbano (Teclado & Baixo)
+  "1000434465.jpg", // Fase 3: Estúdio de Gravação
+  "1000434464.jpg", // Fase 4: Calçadão da Praia (Píer ao Pôr do Sol)
+  "1000434463.jpg", // Fase 5: Festival Noturno
+  "1000434462.jpg", // Fase 6: Luau na Praia (Bateria & Violão)
+  "1000434461.jpg", // Fase 7: Pub & Barzinho ao Vivo
+  "1000434460.jpg", // Fase 8: Arena Rock (Holofotes)
+  "1000434459.jpg", // Fase 9: Grande Show Pirotécnico
+  "1000434458.jpg"  // Fase 10: Rodeio & Festa Sertaneja
 ];
+
+const stageImages = STAGE_FILES.map(src => {
+  const img = new Image();
+  img.src = src;
+  return img;
+});
+
+const PHASES = [
+  { id: 0, name: "Fase 1 • Ensaio em Casa",       bpm: 76,  duration: 60, density: 0.42 },
+  { id: 1, name: "Fase 2 • Pôr do Sol Urbano",    bpm: 84,  duration: 64, density: 0.48 },
+  { id: 2, name: "Fase 3 • Estúdio de Gravação",  bpm: 92,  duration: 68, density: 0.54 },
+  { id: 3, name: "Fase 4 • Calçadão da Praia",    bpm: 100, duration: 72, density: 0.60 },
+  { id: 4, name: "Fase 5 • Festival Noturno",     bpm: 108, duration: 76, density: 0.66 },
+  { id: 5, name: "Fase 6 • Luau Tropical",        bpm: 116, duration: 80, density: 0.72 },
+  { id: 6, name: "Fase 7 • Barzinho ao Vivo",     bpm: 124, duration: 84, density: 0.78 },
+  { id: 7, name: "Fase 8 • Arena Holofotes",      bpm: 132, duration: 88, density: 0.84 },
+  { id: 8, name: "Fase 9 • Show Pirotécnico",     bpm: 140, duration: 92, density: 0.90 },
+  { id: 9, name: "Fase 10 • Rodeio Sertanejo",    bpm: 148, duration: 96, density: 0.95 }
+];
+
 const SECTIONS = [
   { at: 0.00, name: "Intro" }, { at: 0.14, name: "Verso" }, { at: 0.34, name: "Refrão" },
   { at: 0.54, name: "Ponte" }, { at: 0.70, name: "Solo" },  { at: 0.88, name: "Final" }
 ];
-const STORE_KEY = "groove_brasil_duo_scores_v1";
+
+const STORE_KEY = "groove_brasil_bass_scores_v2";
 let save = JSON.parse(localStorage.getItem(STORE_KEY) || '{"best":{}}');
-let selectedInst = "bass", selectedPhase = 0, savedTracks = [], selectedTrackId = null;
-let customBgImg = null;
+let selectedPhase = 0;
+let savedTracks = [];
+let selectedTrackId = null;
 
 function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(save)); }
 function fmtTime(sec) {
@@ -385,7 +396,7 @@ function fmtTime(sec) {
   return `${Math.floor(sec / 60)}:${sec % 60 < 10 ? "0" : ""}${sec % 60}`;
 }
 
-// ========== WEB AUDIO (APENAS MÚSICA, SEM SOM NOS BOTÕES) ==========
+// ========== WEB AUDIO ==========
 let audioCtx = null, musicSource = null, musicGain = null, analyser = null, freqData = null;
 let activeBuffer = null, musicEnabled = true, musicStartOffset = 0, musicStartedAt = 0, musicPlaying = false;
 
@@ -428,7 +439,7 @@ function playMusicFrom(offsetSec = 0) {
   musicPlaying = true;
 }
 
-// ========== ANÁLISE DE RITMO ==========
+// ========== ANÁLISE DE RITMO DO BAIXO ==========
 async function analyzeFileToTrack(file) {
   ensureAudio();
   const ab = await file.arrayBuffer();
@@ -444,19 +455,19 @@ async function analyzeFileToTrack(file) {
   }
   const maxR = Math.max(0.001, ...rms);
   const norm = rms.map(v => v / maxR);
-  const buildForLanes = (lanes) => {
+  const buildBassChart = () => {
     const out = []; let lastT = 1.6;
     for (let i = 2; i < norm.length - 2; i++) {
       const t = i * 0.05;
       if (t < 1.8 || t > decoded.duration - 1.0) continue;
       const avg = (norm[i - 2] + norm[i - 1] + norm[i] + norm[i + 1] + norm[i + 2]) / 5;
       if (norm[i] >= norm[i - 1] && norm[i] >= norm[i + 1] && norm[i] > 0.34 && norm[i] > avg * 1.12 && (t - lastT) >= 0.24) {
-        out.push({ time: t, lane: Math.floor(((norm[i] * 7919 + i * 37) % 1000) / 1000 * lanes), sustain: norm[i] > 0.78 ? 0.35 : 0, hit: false, missed: false });
+        out.push({ time: t, lane: Math.floor(((norm[i] * 7919 + i * 37) % 1000) / 1000 * 4), sustain: norm[i] > 0.78 ? 0.35 : 0, hit: false, missed: false });
         lastT = t;
       }
     }
     if (out.length < 10) {
-      for (let t = 1.8; t < decoded.duration - 1.0; t += 0.5) out.push({ time: t, lane: Math.floor(t * 2) % lanes, sustain: 0, hit: false, missed: false });
+      for (let t = 1.8; t < decoded.duration - 1.0; t += 0.5) out.push({ time: t, lane: Math.floor(t * 2) % 4, sustain: 0, hit: false, missed: false });
     }
     return out;
   };
@@ -465,18 +476,18 @@ async function analyzeFileToTrack(file) {
     name: file.name.replace(/\.[^.]+$/, ""),
     blob: new Blob([ab], { type: file.type || "audio/mpeg" }),
     duration: decoded.duration,
-    charts: { bass: buildForLanes(4), guitar: buildForLanes(4), drums: buildForLanes(2) },
+    chart: buildBassChart(),
     createdAt: Date.now()
   };
   await dbPut("tracks", record);
   return record;
 }
 
-function generatePhaseChart(phase, instKey) {
-  const lanes = INSTRUMENTS[instKey].lanes;
+function generatePhaseChart(phase) {
+  const lanes = 4;
   const step = 60 / phase.bpm;
   const notes = [];
-  let t = 2.0, idx = 0, seed = (phase.id + 1) * 1337 + instKey.length * 41;
+  let t = 2.0, idx = 0, seed = (phase.id + 1) * 1337 + 164;
   const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
   while (t < phase.duration - 1.5) {
     const prog = t / phase.duration;
@@ -496,20 +507,21 @@ const trackCount = document.getElementById("trackCount");
 
 async function refreshTracks() {
   savedTracks = await dbGetAll("tracks");
-  savedTracks.sort((a, b) => b.createdAt - a.createdAt);
+  savedTracks.sort((a, b) => a.createdAt - b.createdAt); // Ordem de adição: cada música = 1 fase
   trackCount.textContent = `${savedTracks.length} ${savedTracks.length === 1 ? "salva" : "salvas"}`;
   trackList.innerHTML = "";
-  savedTracks.forEach(t => {
-    const best = save.best[`${selectedInst}_${t.id}`];
+  savedTracks.forEach((t, idx) => {
+    const best = save.best[`bass_${t.id}`];
+    const phaseNum = (idx % 10) + 1;
     const div = document.createElement("div");
     div.className = "track-item" + (selectedTrackId === t.id ? " selected" : "");
     div.innerHTML = `
       <div>
-        <div class="item-name">🎵 ${t.name}</div>
-        <div class="item-meta">${fmtTime(t.duration)} • Ritmo sincronizado</div>
+        <div class="item-name">🎵 Fase ${phaseNum}: ${t.name}</div>
+        <div class="item-meta">${fmtTime(t.duration)} • Cenário ${phaseNum}/10</div>
       </div>
       <div class="item-right">
-        <span>${best !== undefined ? best + "%" : "Salva"}</span>
+        <span>${best !== undefined ? `Nota: ${best}/100` : "Pronta"}</span>
         <button class="btn-play-mini" data-play="${t.id}">▶ Tocar</button>
         <button class="btn-del" data-del="${t.id}">Excluir</button>
       </div>
@@ -543,28 +555,20 @@ async function refreshTracks() {
 function renderPhases() {
   phaseList.innerHTML = "";
   PHASES.forEach(p => {
-    const best = save.best[`${selectedInst}_${p.id}`];
+    const best = save.best[`bass_${p.id}`];
     const div = document.createElement("div");
     div.className = "phase-item" + (!selectedTrackId && p.id === selectedPhase ? " selected" : "");
     div.innerHTML = `
       <div>
         <div class="item-name">${p.name}</div>
-        <div class="item-meta">${p.bpm} BPM • ${fmtTime(p.duration)}</div>
+        <div class="item-meta">${p.bpm} BPM • ${fmtTime(p.duration)} • Cenário ${p.id + 1}/10</div>
       </div>
-      <div class="item-right">${best !== undefined ? `Nota: ${best}%` : "Jogar"}</div>
+      <div class="item-right">${best !== undefined ? `Nota: ${best}/100` : "Jogar"}</div>
     `;
     div.onclick = () => { selectedTrackId = null; selectedPhase = p.id; refreshTracks(); renderPhases(); };
     phaseList.appendChild(div);
   });
 }
-
-document.getElementById("instGrid").addEventListener("click", async e => {
-  const btn = e.target.closest(".inst-btn");
-  if (!btn) return;
-  selectedInst = btn.dataset.inst;
-  document.querySelectorAll(".inst-btn").forEach(b => b.classList.toggle("selected", b === btn));
-  await refreshTracks(); renderPhases();
-});
 
 document.getElementById("audioFileInput").addEventListener("change", async e => {
   const files = Array.from(e.target.files || []);
@@ -576,124 +580,210 @@ document.getElementById("audioFileInput").addEventListener("change", async e => 
   await refreshTracks(); renderPhases();
 });
 
-document.getElementById("bgFileInput").addEventListener("change", async e => {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  await dbPut("assets", { id: "bg_photo", blob: file });
-  await loadCustomBg();
-  e.target.value = "";
-});
+refreshTracks(); renderPhases();
 
-async function loadCustomBg() {
-  const rec = await dbGet("assets", "bg_photo");
-  if (!rec || !rec.blob) return;
-  const img = new Image();
-  img.onload = () => { customBgImg = img; };
-  img.src = URL.createObjectURL(rec.blob);
-}
+// ========== CENÁRIOS DAS 10 FASES (FOTOS + ARTE ILUSTRADA EMBUTIDA) ==========
+function drawCharacterDuo(ctx, w, h, opts) {
+  const { leftInst, rightInst, hat = false, glasses = false, studioPhones = false } = opts;
 
-refreshTracks(); renderPhases(); loadCustomBg();
-
-// ========== DESENHO DO FUNDO DA FOTO (SAMUEL & CLENILSON) ==========
-function drawDuoArtworkBackground(ctx, w, h, energy) {
-  if (customBgImg) {
-    const scale = Math.max(w / customBgImg.width, h / customBgImg.height);
-    const dw = customBgImg.width * scale, dh = customBgImg.height * scale;
-    ctx.drawImage(customBgImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
-    ctx.fillStyle = "rgba(9, 7, 18, 0.56)";
-    ctx.fillRect(0, 0, w, h);
-    return;
+  // Personagem da esquerda (jovem camiseta azul em dois tons)
+  const lx = w * 0.23, ly = h * 0.64;
+  ctx.fillStyle = "#1e3a8a";
+  ctx.beginPath(); ctx.roundRect(lx - 34, ly - 44, 68, 92, 16); ctx.fill();
+  ctx.fillStyle = "#06b6d4";
+  ctx.fillRect(lx - 34, ly - 18, 68, 34);
+  ctx.fillStyle = "#8d5b3c";
+  ctx.beginPath(); ctx.arc(lx, ly - 65, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1c1917";
+  ctx.beginPath(); ctx.arc(lx, ly - 71, 21, Math.PI, Math.PI * 2); ctx.fill();
+  if (studioPhones) {
+    ctx.strokeStyle = "#111827"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(lx, ly - 67, 25, Math.PI, 0); ctx.stroke();
   }
 
-  // Céu pôr do sol urbano da foto
-  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-  sky.addColorStop(0, "#3b82f6");
-  sky.addColorStop(0.32, "#f97316");
-  sky.addColorStop(0.68, "#facc15");
-  sky.addColorStop(1, "#4c1d95");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
+  if (leftInst === "keyboard") {
+    ctx.save();
+    ctx.translate(lx + 14, ly + 14);
+    ctx.rotate(-0.14);
+    ctx.fillStyle = "#111827"; ctx.fillRect(-76, -12, 156, 26);
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(-68, -7, 140, 12);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "900 8px sans-serif";
+    ctx.fillText("CASIO", -12, 11);
+    ctx.restore();
+  } else if (leftInst === "drums") {
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath(); ctx.arc(lx + 34, ly + 36, 36, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath(); ctx.arc(lx + 34, ly + 36, 29, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0369a1"; ctx.fillRect(lx - 26, ly + 4, 34, 32);
+    ctx.strokeStyle = "#eab308"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(lx - 32, ly - 14); ctx.lineTo(lx + 16, ly - 18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx + 24, ly - 24); ctx.lineTo(lx + 72, ly - 20); ctx.stroke();
+  }
 
-  // Skyline / prédios ao fundo
-  ctx.fillStyle = "rgba(38, 28, 74, 0.65)";
-  const towers = [0.06, 0.16, 0.28, 0.42, 0.58, 0.74, 0.86];
-  towers.forEach((tx, i) => {
-    const bw = w * 0.11, bh = h * (0.16 + (i % 3) * 0.06);
-    ctx.fillRect(w * tx, h * 0.56 - bh, bw, bh);
-  });
-
-  // Título da dupla no topo
-  ctx.save();
-  ctx.translate(w * 0.26, h * 0.16);
-  ctx.rotate(-0.14);
-  ctx.fillStyle = "#111827";
-  ctx.strokeStyle = "#fde047";
-  ctx.lineWidth = 2;
-  ctx.font = "900 18px system-ui, sans-serif";
-  ctx.fillText("SAMUEL & CLENILSON", -82, 0);
-  ctx.strokeText("SAMUEL & CLENILSON", -82, 0);
-  ctx.fillStyle = "#00e5a3";
-  ctx.font = "800 10px system-ui, sans-serif";
-  ctx.fillText("OS TECLADISTAS • A DUPLA", -62, 14);
-  ctx.restore();
-
-  // Personagem 1: Tecladista (esquerda) + Casio
-  const p1x = w * 0.24, p1y = h * 0.66;
-  ctx.fillStyle = "#0284c7";
-  ctx.beginPath(); ctx.roundRect(p1x - 36, p1y - 44, 72, 92, 16); ctx.fill();
-  ctx.fillStyle = "#8b5a3c";
-  ctx.beginPath(); ctx.arc(p1x, p1y - 66, 23, 0, Math.PI * 2); ctx.fill();
-
-  // Teclado Casio
-  ctx.save();
-  ctx.translate(p1x + 8, p1y + 12);
-  ctx.rotate(-0.16);
-  ctx.fillStyle = "#1f2937";
-  ctx.fillRect(-75, -10, 155, 24);
-  ctx.fillStyle = "#f8fafc";
-  ctx.fillRect(-68, -6, 140, 12);
-  ctx.fillStyle = "#f59e0b";
-  ctx.font = "900 8px sans-serif";
-  ctx.fillText("CASIO", -12, 22);
-  ctx.restore();
-
-  // Personagem 2: Baixista (direita) + Baixo azul-verde
-  const p2x = w * 0.72, p2y = h * 0.65;
-  ctx.fillStyle = "#1f2937";
-  ctx.beginPath(); ctx.roundRect(p2x - 42, p2y - 48, 84, 102, 18); ctx.fill();
+  // Personagem da direita (baixista/violonista camiseta preta)
+  const rx = w * 0.72, ry = h * 0.63;
+  ctx.fillStyle = "#18181b";
+  ctx.beginPath(); ctx.roundRect(rx - 40, ry - 48, 80, 102, 18); ctx.fill();
   ctx.fillStyle = "#9a6646";
-  ctx.beginPath(); ctx.arc(p2x, p2y - 72, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(rx, ry - 70, 23, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1c1917";
+  ctx.beginPath(); ctx.arc(rx, ry - 76, 22, Math.PI, Math.PI * 2); ctx.fill();
+  if (hat) {
+    ctx.fillStyle = "#78553a";
+    ctx.beginPath(); ctx.ellipse(rx, ry - 86, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(rx - 22, ry - 108, 44, 24, 10); ctx.fill();
+  }
+  if (studioPhones) {
+    ctx.strokeStyle = "#111827"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(rx, ry - 72, 26, Math.PI, 0); ctx.stroke();
+  }
 
-  // Corpo e braço do contrabaixo
+  // Instrumento da direita
   ctx.save();
-  ctx.translate(p2x - 8, p2y + 4);
-  ctx.rotate(-0.56);
-  const bassGrad = ctx.createLinearGradient(-35, 0, 35, 0);
-  bassGrad.addColorStop(0, "#0ea5e9");
-  bassGrad.addColorStop(1, "#10b981");
-  ctx.fillStyle = bassGrad;
-  ctx.beginPath(); ctx.ellipse(0, 0, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#d97706";
-  ctx.fillRect(26, -5, 115, 10);
+  ctx.translate(rx - 8, ry + 4);
+  ctx.rotate(-0.52);
+  if (rightInst === "bass") {
+    const bg = ctx.createLinearGradient(-35, 0, 35, 0);
+    bg.addColorStop(0, "#0284c7"); bg.addColorStop(1, "#10b981");
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.ellipse(0, 0, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d97706"; ctx.fillRect(26, -5, 118, 10);
+  } else if (rightInst === "acoustic") {
+    ctx.fillStyle = "#d97706";
+    ctx.beginPath(); ctx.ellipse(-10, 0, 26, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(14, 0, 20, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#451a03"; ctx.beginPath(); ctx.arc(4, 0, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#78350f"; ctx.fillRect(28, -4, 96, 8);
+  } else {
+    ctx.fillStyle = rightInst === "lespaul_black" ? "#1f2937" : "#b45309";
+    ctx.beginPath(); ctx.ellipse(0, 0, 34, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#92400e"; ctx.fillRect(24, -4, 104, 8);
+  }
   ctx.restore();
+}
 
-  // Amplificadores
-  ctx.fillStyle = "#111827";
-  ctx.fillRect(w * 0.80, h * 0.78, w * 0.17, h * 0.16);
-  ctx.fillStyle = "#facc15";
-  ctx.font = "800 10px sans-serif";
-  ctx.fillText("Jesus", w * 0.85, h * 0.90);
+function drawPhaseBackground(ctx, w, h, stageIdx, energy) {
+  const idx = ((stageIdx % 10) + 10) % 10;
+  const img = stageImages[idx];
 
-  // Véu escuro para não atrapalhar a pista do jogo
+  // Se o arquivo JPG local existir junto ao HTML, desenha a foto exata
+  if (img && img.complete && img.naturalWidth > 0) {
+    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  } else {
+    // Renderização fiel de cada uma das 10 cenas enviadas
+    if (idx === 0) {
+      // Foto 1: Quarto claro com violões na parede + Baixista com baixo azul-verde
+      ctx.fillStyle = "#efe3d3"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#c89d6c"; ctx.fillRect(0, 0, w * 0.14, h); ctx.fillRect(w * 0.88, 0, w * 0.12, h);
+      ctx.fillStyle = "#d97706"; ctx.beginPath(); ctx.ellipse(w * 0.40, h * 0.34, 34, 46, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1f2937"; ctx.beginPath(); ctx.ellipse(w * 0.78, h * 0.42, 36, 48, 0, 0, Math.PI * 2); ctx.fill();
+      // Baixista centralizado
+      const cx = w * 0.48, cy = h * 0.62;
+      ctx.fillStyle = "#18181b"; ctx.beginPath(); ctx.roundRect(cx - 48, cy - 46, 96, 114, 20); ctx.fill();
+      ctx.fillStyle = "#9a6646"; ctx.beginPath(); ctx.arc(cx - 4, cy - 72, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(cx, cy + 12); ctx.rotate(-0.46);
+      const bg = ctx.createLinearGradient(-44, 0, 44, 0);
+      bg.addColorStop(0, "#0284c7"); bg.addColorStop(1, "#10b981");
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, 46, 26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d97706"; ctx.fillRect(32, -6, 145, 12);
+      ctx.restore();
+    } else if (idx === 1) {
+      // Foto 2: Pôr do sol urbano com muro grafitado, palmeiras, carro clássico, teclado e baixo
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+      sky.addColorStop(0, "#4f46e5"); sky.addColorStop(0.45, "#f97316"); sky.addColorStop(1, "#fde047");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(67,56,202,0.45)";
+      [0.36, 0.48, 0.60, 0.75].forEach((tx, i) => ctx.fillRect(w * tx, h * 0.34, w * 0.09, h * 0.28));
+      ctx.fillStyle = "#9ca3af"; ctx.fillRect(0, 0, w * 0.24, h * 0.72);
+      drawCharacterDuo(ctx, w, h, { leftInst: "keyboard", rightInst: "bass" });
+    } else if (idx === 2) {
+      // Foto 3: Estúdio de gravação com espuma acústica, mesa de som, fones e Casio
+      ctx.fillStyle = "#5c4938"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#3f3226";
+      for (let x = 20; x < w - 20; x += 64) ctx.fillRect(x, 36, 52, 74);
+      ctx.fillStyle = "#94a3b8"; ctx.fillRect(w * 0.16, h * 0.24, w * 0.68, h * 0.22);
+      ctx.fillStyle = "#c29b6e"; ctx.fillRect(0, h * 0.66, w, h * 0.34);
+      drawCharacterDuo(ctx, w, h, { leftInst: "keyboard", rightInst: "bass", studioPhones: true });
+    } else if (idx === 3) {
+      // Foto 4: Píer na praia ao pôr do sol com roda-gigante, gaivotas e luzinhas
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+      sky.addColorStop(0, "#7c3aed"); sky.addColorStop(0.5, "#fb7185"); sky.addColorStop(1, "#fde047");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#0ea5e9"; ctx.fillRect(0, h * 0.44, w, h * 0.16);
+      ctx.fillStyle = "#78350f"; ctx.fillRect(0, h * 0.58, w, h * 0.42);
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(w * 0.84, h * 0.36, 32, 0, Math.PI * 2); ctx.stroke();
+      drawCharacterDuo(ctx, w, h, { leftInst: "keyboard", rightInst: "bass" });
+    } else if (idx === 4) {
+      // Foto 5: Grande festival noturno com estrutura de palco, telões, feixes de luz e multidão
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.beginPath(); ctx.moveTo(w * (0.2 + i * 0.12), h * 0.18);
+        ctx.lineTo(w * (0.05 + i * 0.15), h * 0.65); ctx.lineTo(w * (0.28 + i * 0.15), h * 0.65); ctx.fill();
+      }
+      ctx.fillStyle = "#334155"; ctx.fillRect(0, h * 0.65, w, h * 0.35);
+      drawCharacterDuo(ctx, w, h, { leftInst: "keyboard", rightInst: "bass" });
+    } else if (idx === 5) {
+      // Foto 6: Luau na praia ao pôr do sol com coqueiros, bateria azul e violão
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+      sky.addColorStop(0, "#6366f1"); sky.addColorStop(0.5, "#f472b6"); sky.addColorStop(1, "#facc15");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#92400e"; ctx.fillRect(0, h * 0.64, w, h * 0.36);
+      drawCharacterDuo(ctx, w, h, { leftInst: "drums", rightInst: "acoustic" });
+    } else if (idx === 6) {
+      // Foto 7: Barzinho / Pub de tijolos à vista com neon, holofotes, bateria azul e violão
+      ctx.fillStyle = "#451a1a"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#7f2d2d";
+      for (let y = 30; y < h * 0.65; y += 22)
+        for (let x = 10; x < w * 0.75; x += 48) ctx.fillRect(x + (y % 44 === 0 ? 18 : 0), y, 42, 16);
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.strokeRect(w * 0.52, h * 0.25, 64, 34);
+      ctx.fillStyle = "#5c3a21"; ctx.fillRect(0, h * 0.65, w, h * 0.35);
+      drawCharacterDuo(ctx, w, h, { leftInst: "drums", rightInst: "acoustic" });
+    } else if (idx === 7) {
+      // Foto 8: Arena Rock com treliças metálicas, holofotes roxos/dourados, teclado e guitarra sunburst
+      ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "rgba(232, 121, 249, 0.22)" : "rgba(250, 204, 21, 0.20)";
+        ctx.beginPath(); ctx.moveTo(w * (0.15 + i * 0.14), 40);
+        ctx.lineTo(w * (i * 0.18), h * 0.75); ctx.lineTo(w * (0.28 + i * 0.16), h * 0.75); ctx.fill();
+      }
+      ctx.fillStyle = "#312e81"; ctx.fillRect(0, h * 0.66, w, h * 0.34);
+      drawCharacterDuo(ctx, w, h, { leftInst: "keyboard", rightInst: "lespaul_sunburst" });
+    } else if (idx === 8) {
+      // Foto 9: Show Pirotécnico com chamas de faíscas, bateria marrom e guitarra preta
+      ctx.fillStyle = "#111827"; ctx.fillRect(0, 0, w, h);
+      [w * 0.24, w * 0.46].forEach(fx => {
+        const fg = ctx.createLinearGradient(fx, h * 0.55, fx, h * 0.16);
+        fg.addColorStop(0, "#f97316"); fg.addColorStop(1, "rgba(253,224,71,0)");
+        ctx.fillStyle = fg; ctx.fillRect(fx - 18, h * 0.16, 36, h * 0.40);
+      });
+      ctx.fillStyle = "#374151"; ctx.fillRect(0, h * 0.66, w, h * 0.34);
+      drawCharacterDuo(ctx, w, h, { leftInst: "drums", rightInst: "lespaul_black" });
+    } else {
+      // Foto 10: Palco de madeira de Rodeio Sertanejo, chapéu cowboy, roda-gigante e violão
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+      sky.addColorStop(0, "#ea580c"); sky.addColorStop(0.55, "#fb923c"); sky.addColorStop(1, "#fef08a");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#451a03"; ctx.fillRect(0, 0, w, h * 0.14);
+      ctx.fillStyle = "#78350f"; ctx.fillRect(0, h * 0.64, w, h * 0.36);
+      drawCharacterDuo(ctx, w, h, { leftInst: "keyboard", rightInst: "acoustic", hat: true });
+    }
+  }
+
+  // Véu sutil para garantir nitidez total das notas na pista
   const veil = ctx.createLinearGradient(0, 0, 0, h);
-  veil.addColorStop(0, "rgba(9, 7, 18, 0.48)");
-  veil.addColorStop(0.55, `rgba(9, 7, 18, ${0.64 - energy * 0.10})`);
-  veil.addColorStop(1, "rgba(9, 7, 18, 0.84)");
+  veil.addColorStop(0, "rgba(9, 7, 18, 0.42)");
+  veil.addColorStop(0.55, `rgba(9, 7, 18, ${0.58 - energy * 0.08})`);
+  veil.addColorStop(1, "rgba(9, 7, 18, 0.80)");
   ctx.fillStyle = veil;
   ctx.fillRect(0, 0, w, h);
 }
 
-// ========== JOGO (HIGHWAY + MÚSICA SOB DEMANDA) ==========
+// ========== JOGO (HIGHWAY + BAIXO) ==========
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const hexBar = document.getElementById("hexBar");
@@ -701,6 +791,7 @@ const toastEl = document.getElementById("toast");
 
 let running = false, rafId = null;
 let notes = [], songTime = 0, duration = 60, titleLabel = "", lastFrame = 0;
+let activeStageIndex = 0;
 let hits = 0, misses = 0, combo = 0, maxCombo = 0;
 let flashLane = -1, flashTimer = 0, sparks = [];
 
@@ -714,13 +805,12 @@ function showToast(msg, good = false) {
   setTimeout(() => toastEl.classList.remove("show"), 320);
 }
 function buildHexButtons() {
-  const inst = INSTRUMENTS[selectedInst];
-  hexBar.style.gridTemplateColumns = `repeat(${inst.lanes}, 1fr)`;
+  hexBar.style.gridTemplateColumns = `repeat(${BASS_CONFIG.lanes}, 1fr)`;
   hexBar.innerHTML = "";
-  for (let i = 0; i < inst.lanes; i++) {
+  for (let i = 0; i < BASS_CONFIG.lanes; i++) {
     const btn = document.createElement("button");
     btn.className = "hex-btn";
-    btn.innerHTML = `<div class="hex-shape" style="background:${inst.colors[i]}"><span>${inst.labels[i]}</span><small>${inst.hints[i]}</small></div>`;
+    btn.innerHTML = `<div class="hex-shape" style="background:${BASS_CONFIG.colors[i]}"><span>${BASS_CONFIG.labels[i]}</span><small>${BASS_CONFIG.hints[i]}</small></div>`;
     btn.addEventListener("pointerdown", e => {
       e.preventDefault(); handleHit(i);
       btn.classList.add("active"); setTimeout(() => btn.classList.remove("active"), 130);
@@ -734,10 +824,13 @@ function resizeCanvas() {
   canvas.height = Math.max(1, rect.height) * devicePixelRatio;
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
 }
-function calcPercent() {
+
+// Pontuação de 0 a 100
+function calcScore100() {
   const total = Math.max(1, notes.length);
-  return Math.max(1, Math.min(100, Math.round(((hits - misses * 0.25) / total) * 100)));
+  return Math.max(0, Math.min(100, Math.round(((hits - misses * 0.25) / total) * 100)));
 }
+
 function updateMusicBtn() {
   const b = document.getElementById("toggleMusicBtn");
   b.textContent = musicEnabled ? "🔊 Música: ON" : "🔇 Música: OFF";
@@ -746,23 +839,27 @@ function updateMusicBtn() {
 async function startRun(forcePlayMusic = true) {
   ensureAudio(); stopMusic(true); activeBuffer = null;
   if (selectedTrackId) {
-    const trk = savedTracks.find(t => t.id === selectedTrackId);
+    const trkIdx = savedTracks.findIndex(t => t.id === selectedTrackId);
+    const trk = savedTracks[trkIdx];
     if (!trk) { selectedTrackId = null; return startRun(forcePlayMusic); }
+    activeStageIndex = trkIdx % 10;
     const arr = await trk.blob.arrayBuffer();
     activeBuffer = await audioCtx.decodeAudioData(arr);
-    notes = ((trk.charts && trk.charts[selectedInst]) || trk.charts?.bass || []).map(n => ({ ...n, hit: false, missed: false }));
+    notes = (trk.chart || []).map(n => ({ ...n, hit: false, missed: false }));
     duration = trk.duration;
-    titleLabel = `🎵 ${trk.name}`;
+    titleLabel = `Fase ${activeStageIndex + 1} • ${trk.name}`;
     if (forcePlayMusic && musicEnabled) playMusicFrom(0);
   } else {
     const p = PHASES[selectedPhase];
-    notes = generatePhaseChart(p, selectedInst);
+    activeStageIndex = p.id % 10;
+    notes = generatePhaseChart(p);
     duration = p.duration;
     titleLabel = p.name;
   }
   songTime = 0; hits = 0; misses = 0; combo = 0; maxCombo = 0; sparks = [];
-  document.getElementById("phaseTitleHud").textContent = `${titleLabel} • ${INSTRUMENTS[selectedInst].name}`;
-  document.getElementById("pctHud").textContent = "1%"; document.getElementById("comboHud").textContent = "0";
+  document.getElementById("phaseTitleHud").textContent = `${titleLabel} • Baixo`;
+  document.getElementById("scoreHud").textContent = "0";
+  document.getElementById("comboHud").textContent = "0";
   updateMusicBtn(); buildHexButtons(); showScreen("game-screen"); resizeCanvas();
   running = true; lastFrame = performance.now();
   if (rafId) cancelAnimationFrame(rafId);
@@ -779,9 +876,9 @@ function handleHit(lane) {
     if (d < 0.28 && d < bestDiff) { bestDiff = d; best = n; }
   }
   const w = canvas.width / devicePixelRatio, h = canvas.height / devicePixelRatio;
-  const lanes = INSTRUMENTS[selectedInst].lanes;
+  const lanes = BASS_CONFIG.lanes;
   const x = (w / 2 - w * 0.46) + ((lane + 0.5) / lanes) * (w * 0.92);
-  const col = INSTRUMENTS[selectedInst].colors[lane];
+  const col = BASS_CONFIG.colors[lane];
   if (best) {
     best.hit = true; hits++; combo++; maxCombo = Math.max(maxCombo, combo);
     for (let i = 0; i < 14; i++) {
@@ -792,13 +889,13 @@ function handleHit(lane) {
   } else {
     misses++; combo = 0; showToast("ERRO", false);
   }
-  document.getElementById("pctHud").textContent = `${calcPercent()}%`;
+  document.getElementById("scoreHud").textContent = calcScore100();
   document.getElementById("comboHud").textContent = combo;
 }
 
 function drawHighway() {
   const w = canvas.width / devicePixelRatio, h = canvas.height / devicePixelRatio;
-  const inst = INSTRUMENTS[selectedInst], lanes = inst.lanes, travel = 2.05;
+  const lanes = BASS_CONFIG.lanes, travel = 2.05;
   let energy = 0;
   if (analyser && freqData && musicPlaying) {
     analyser.getByteFrequencyData(freqData);
@@ -806,7 +903,7 @@ function drawHighway() {
     energy = s / (20 * 255);
   }
   ctx.clearRect(0, 0, w, h);
-  drawDuoArtworkBackground(ctx, w, h, energy);
+  drawPhaseBackground(ctx, w, h, activeStageIndex, energy);
 
   const topY = h * 0.14, botY = h - 8, topHalf = w * 0.15, botHalf = w * 0.46;
   const xAt = (p, f) => (w / 2 - (topHalf + (botHalf - topHalf) * p)) + f * ((topHalf + (botHalf - topHalf) * p) * 2);
@@ -830,7 +927,7 @@ function drawHighway() {
     const f = (i + 0.5) / lanes;
     if (flashLane === i && flashTimer > 0) {
       const grad = ctx.createLinearGradient(0, topY, 0, botY);
-      grad.addColorStop(0, "rgba(255,255,255,0)"); grad.addColorStop(1, inst.colors[i] + "99");
+      grad.addColorStop(0, "rgba(255,255,255,0)"); grad.addColorStop(1, BASS_CONFIG.colors[i] + "99");
       ctx.fillStyle = grad; ctx.beginPath();
       ctx.moveTo(xAt(0, i / lanes), topY); ctx.lineTo(xAt(0, (i + 1) / lanes), topY);
       ctx.lineTo(xAt(1, (i + 1) / lanes), botY); ctx.lineTo(xAt(1, i / lanes), botY);
@@ -847,7 +944,7 @@ function drawHighway() {
     const y = topY + (botY - topY) * Math.pow(p, 1.25);
     const x = xAt(p, (n.lane + 0.5) / lanes);
     const scale = (0.45 + p * 0.65) * (1 + energy * 0.14);
-    const col = n.missed ? "#ff4757" : inst.colors[n.lane];
+    const col = n.missed ? "#ff4757" : BASS_CONFIG.colors[n.lane];
 
     const tailP = Math.max(0, 1 - (dt + (n.sustain || 0.35)) / travel);
     const tailY = topY + (botY - topY) * Math.pow(tailP, 1.25);
@@ -871,14 +968,40 @@ function drawHighway() {
 
 function finishRun() {
   running = false; stopMusic(true);
-  const pct = calcPercent(), key = `${selectedInst}_${selectedTrackId || selectedPhase}`;
-  if (pct > (save.best[key] || 0)) { save.best[key] = pct; persist(); refreshTracks(); renderPhases(); }
+  const score = calcScore100();
+  const key = `bass_${selectedTrackId || selectedPhase}`;
+  if (score > (save.best[key] || -1)) {
+    save.best[key] = score;
+    persist();
+    refreshTracks();
+    renderPhases();
+  }
   let rank = "Continue Praticando";
-  if (pct >= 90) rank = "Lenda do Groove ★"; else if (pct >= 75) rank = "Mandou Muito Bem"; else if (pct >= 50) rank = "No Ritmo";
-  document.getElementById("winSubtitle").textContent = `${titleLabel} • ${INSTRUMENTS[selectedInst].name}`;
-  document.getElementById("finalPct").textContent = `${pct}%`; document.getElementById("finalRank").textContent = rank;
-  document.getElementById("winHits").textContent = hits; document.getElementById("winMiss").textContent = misses; document.getElementById("winCombo").textContent = maxCombo;
+  if (score >= 90) rank = "Lenda do Baixo ★";
+  else if (score >= 75) rank = "Mandou Muito Bem";
+  else if (score >= 50) rank = "No Ritmo";
+
+  document.getElementById("winSubtitle").textContent = `${titleLabel} • Baixo`;
+  document.getElementById("finalScore").textContent = `${score} / 100`;
+  document.getElementById("finalRank").textContent = rank;
+  document.getElementById("winHits").textContent = hits;
+  document.getElementById("winMiss").textContent = misses;
+  document.getElementById("winCombo").textContent = maxCombo;
   document.getElementById("winModal").classList.add("active");
+}
+
+function goToNextPhase() {
+  document.getElementById("winModal").classList.remove("active");
+  if (selectedTrackId && savedTracks.length > 0) {
+    const idx = savedTracks.findIndex(t => t.id === selectedTrackId);
+    const nextIdx = (idx + 1) % savedTracks.length;
+    selectedTrackId = savedTracks[nextIdx].id;
+    refreshTracks();
+  } else {
+    selectedPhase = (selectedPhase + 1) % PHASES.length;
+    renderPhases();
+  }
+  startRun(true);
 }
 
 function gameLoop(now) {
@@ -889,7 +1012,8 @@ function gameLoop(now) {
   for (const n of notes) {
     if (!n.hit && !n.missed && songTime - n.time > 0.30) {
       n.missed = true; misses++; combo = 0;
-      document.getElementById("pctHud").textContent = `${calcPercent()}%`; document.getElementById("comboHud").textContent = "0";
+      document.getElementById("scoreHud").textContent = calcScore100();
+      document.getElementById("comboHud").textContent = "0";
     }
   }
   document.getElementById("progressBar").style.width = `${Math.min(100, (songTime / duration) * 100)}%`;
@@ -904,6 +1028,7 @@ function gameLoop(now) {
 
 // ========== EVENTOS ==========
 document.getElementById("startBtn").onclick = () => startRun(true);
+document.getElementById("nextPhaseBtn").onclick = () => goToNextPhase();
 document.getElementById("retryBtn").onclick = () => { document.getElementById("winModal").classList.remove("active"); startRun(true); };
 document.getElementById("winMenuBtn").onclick = () => { document.getElementById("winModal").classList.remove("active"); showScreen("menu-screen"); };
 document.getElementById("backBtn").onclick = () => { running = false; stopMusic(true); if (rafId) cancelAnimationFrame(rafId); showScreen("menu-screen"); };
@@ -915,12 +1040,11 @@ document.getElementById("toggleMusicBtn").onclick = () => {
 window.addEventListener("resize", () => { if (running) resizeCanvas(); });
 window.addEventListener("keydown", e => {
   if (!running || e.repeat) return;
-  const k = e.key.toLowerCase(), inst = INSTRUMENTS[selectedInst];
-  let idx = inst.keys.indexOf(k); if (idx === -1) idx = inst.alt.indexOf(k);
+  const k = e.key.toLowerCase();
+  let idx = BASS_CONFIG.keys.indexOf(k); if (idx === -1) idx = BASS_CONFIG.alt.indexOf(k);
   if (idx !== -1) { handleHit(idx); const btn = hexBar.children[idx]; if (btn) { btn.classList.add("active"); setTimeout(() => btn.classList.remove("active"), 130); } }
 });
 </script>
 </body>
 </html>
 
- 
