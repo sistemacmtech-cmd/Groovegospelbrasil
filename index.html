@@ -3,212 +3,176 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#080b12" />
-<title>Groove Brasil PWA — 5 Corredores</title>
+<meta name="theme-color" content="#090712" />
+<title>Groove Brasil PWA — Samuel &amp; Clenilson Edition</title>
 <style>
   :root {
-    --bg: #080b12;
-    --panel: #121724;
-    --panel-2: #182033;
-    --border: #27314a;
+    --bg: #090712;
+    --panel: #141124;
+    --border: #2a2448;
     --text: #f5f7ff;
-    --muted: #93a1c2;
+    --muted: #b2bddc;
     --accent: #00e5a3;
-    --accent-2: #00bbf9;
-    --warn: #ffb703;
     --danger: #ff4757;
-    --lane-glow: #d946ef;
+    --warn: #ffb703;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: radial-gradient(circle at 50% -10%, #1c2640 0%, var(--bg) 62%);
+    background: radial-gradient(circle at 50% 0%, #3b1348 0%, #140b24 48%, var(--bg) 100%);
     color: var(--text);
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     overflow: hidden;
   }
   .screen {
     position: fixed; inset: 0; display: none; flex-direction: column;
-    align-items: center; padding: 12px; overflow-y: auto;
+    align-items: center; padding: 14px; overflow-y: auto;
   }
   .screen.active { display: flex; }
 
-  .brand { text-align: center; margin: 4px 0 10px; }
+  .brand { text-align: center; margin: 4px 0 12px; }
   .brand h1 {
-    margin: 0; font-size: 1.55rem; letter-spacing: 0.4px;
-    background: linear-gradient(90deg, #ff7b00, #00e5a3, #00bbf9);
+    margin: 0; font-size: 1.65rem; letter-spacing: 0.6px; text-transform: uppercase;
+    background: linear-gradient(90deg, #ff9f1c, #ff3b5c, #22e55f, #2998ff);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .brand p { margin: 3px 0 0; color: var(--muted); font-size: 0.8rem; }
+  .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.82rem; }
 
   .card {
-    width: 100%; max-width: 720px; background: rgba(18, 23, 36, 0.95);
+    width: 100%; max-width: 520px; background: rgba(20, 17, 36, 0.94);
     border: 1px solid var(--border); border-radius: 16px;
-    padding: 12px; margin-bottom: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    padding: 12px; margin-bottom: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
   }
   .card-title {
-    font-size: 0.74rem; text-transform: uppercase; letter-spacing: 1px;
+    font-size: 0.76rem; text-transform: uppercase; letter-spacing: 1px;
     color: var(--muted); margin-bottom: 8px; font-weight: 800;
     display: flex; justify-content: space-between; align-items: center;
   }
 
-  .inst-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  @media (max-width: 580px) { .inst-grid { grid-template-columns: repeat(2, 1fr); } }
-
-  .choice-btn {
-    background: var(--panel-2); border: 2px solid transparent; color: var(--text);
-    border-radius: 12px; padding: 9px 6px; font-weight: 700; font-size: 0.82rem;
-    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
-    transition: transform .1s, border-color .15s, background .15s;
+  .inst-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .inst-btn {
+    background: #1d1933; border: 2px solid transparent; color: var(--text);
+    border-radius: 12px; padding: 10px 6px; font-weight: 800; font-size: 0.86rem;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
-  .choice-btn small { color: var(--muted); font-size: 0.68rem; font-weight: 600; }
-  .choice-btn.selected { border-color: var(--accent); background: #14312d; }
+  .inst-btn span.ico { font-size: 1.4rem; }
+  .inst-btn.selected { border-color: var(--accent); background: #163136; }
 
-  .file-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .file-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .file-label {
-    flex: 1; min-width: 220px;
-    background: linear-gradient(135deg, #1b2842, #152b36);
-    border: 1px dashed #3ca8d8; border-radius: 12px; padding: 10px 12px;
-    cursor: pointer; font-size: 0.84rem; font-weight: 700; color: #d9f4ff;
+    flex: 1; min-width: 210px;
+    background: linear-gradient(135deg, #24193d, #162b3d);
+    border: 1px dashed #38bdf8; border-radius: 12px; padding: 11px;
+    cursor: pointer; font-size: 0.84rem; font-weight: 800; color: #e0f2fe;
     display: flex; align-items: center; justify-content: center; gap: 8px;
   }
-  input[type="file"] { display: none; }
-  .custom-status {
-    margin-top: 8px; font-size: 0.78rem; color: var(--muted); background: #0d121d;
-    border: 1px solid #1f2940; border-radius: 10px; padding: 8px 10px;
-    display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap;
+  .file-label.secondary-upload {
+    border-color: #f59e0b; background: linear-gradient(135deg, #2c1b29, #1d1834); color: #fef3c7;
   }
-  .custom-status strong { color: var(--accent); }
+  input[type="file"] { display: none; }
 
-  .library-list, .phase-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-  .lib-item, .phase-item {
-    background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
-    padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
+  .track-list, .phase-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .track-item, .phase-item {
+    background: #1d1933; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
     gap: 8px; cursor: pointer;
   }
-  .lib-item.selected, .phase-item.selected { border-color: var(--accent); background: #142c29; }
-  .phase-name { font-weight: 800; font-size: 0.9rem; word-break: break-word; }
-  .phase-meta { font-size: 0.74rem; color: var(--muted); }
-  .phase-right { font-size: 0.76rem; color: var(--accent); font-weight: 800; display: flex; align-items: center; gap: 8px; }
-
-  .btn-del {
-    border: 1px solid rgba(255,71,87,0.45); background: rgba(255,71,87,0.14);
-    color: #ff8b94; border-radius: 8px; padding: 5px 8px; font-size: 0.72rem;
-    font-weight: 800; cursor: pointer;
+  .track-item.selected, .phase-item.selected { border-color: var(--accent); background: #162e34; }
+  .item-name { font-weight: 800; font-size: 0.9rem; word-break: break-word; }
+  .item-meta { font-size: 0.73rem; color: var(--muted); }
+  .item-right { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--accent); font-weight: 800; }
+  .btn-play-mini {
+    border: 1px solid rgba(0,229,163,0.45); background: rgba(0,229,163,0.16);
+    color: #9effe3; border-radius: 8px; padding: 5px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
   }
-  .btn-del:hover { background: rgba(255,71,87,0.28); }
+  .btn-del {
+    border: 1px solid rgba(255,71,87,0.45); background: rgba(255,71,87,0.16);
+    color: #ff9aa3; border-radius: 8px; padding: 5px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+  }
 
   .btn-primary {
-    width: 100%; max-width: 720px; border: none; border-radius: 14px;
-    padding: 13px; font-size: 1rem; font-weight: 900; cursor: pointer;
-    background: linear-gradient(90deg, #00e5a3, #00bbf9); color: #061214;
-    box-shadow: 0 8px 24px rgba(0, 229, 163, 0.25);
+    width: 100%; max-width: 520px; border: none; border-radius: 14px;
+    padding: 14px; font-size: 1rem; font-weight: 900; cursor: pointer;
+    background: linear-gradient(90deg, #ff9f1c, #ff3b5c, #22e55f, #2998ff);
+    color: #080910; box-shadow: 0 8px 24px rgba(41, 152, 255, 0.25);
   }
   .btn-secondary {
-    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); background: rgba(29, 25, 51, 0.92); color: var(--text);
     border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: 0.78rem; cursor: pointer;
   }
 
   /* GAME */
-  #game-screen { padding: 0; overflow: hidden; justify-content: center; }
-  .game-shell {
-    position: relative; width: 100%; height: 100%;
-    display: flex; flex-direction: column; align-items: center;
-    transition: transform 0.28s ease, width 0.28s ease, height 0.28s ease;
-  }
-  .game-shell.rotated {
-    width: 100vh; height: 100vw;
-    transform: rotate(90deg);
-    transform-origin: center center;
-  }
-
+  #game-screen { padding: 0; overflow: hidden; }
   .hud {
-    width: 100%; max-width: 960px; padding: 8px 12px 6px;
-    display: flex; flex-direction: column; gap: 5px; z-index: 10;
-    background: linear-gradient(180deg, rgba(8,11,18,0.98) 72%, rgba(8,11,18,0));
+    width: 100%; max-width: 560px; padding: 9px 12px 6px;
+    display: flex; flex-direction: column; gap: 5px; z-index: 15;
+    background: linear-gradient(180deg, rgba(9,7,18,0.92) 72%, rgba(9,7,18,0));
   }
   .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
   .hud-actions { display: flex; gap: 6px; align-items: center; }
-  .hud-stats { display: flex; gap: 10px; font-size: 0.78rem; font-weight: 800; }
+  .hud-stats { display: flex; gap: 10px; font-size: 0.8rem; font-weight: 800; }
   .hud-stats b { color: var(--accent); }
   .section-badge {
     font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-    background: #1d2742; color: var(--warn); text-transform: uppercase;
+    background: rgba(36,25,61,0.92); color: var(--warn); text-transform: uppercase;
   }
-  .progress-wrap { width: 100%; height: 6px; background: #1c2438; border-radius: 999px; overflow: hidden; }
-  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00e5a3, #00bbf9); }
+  .progress-wrap { width: 100%; height: 6px; background: rgba(33,28,56,0.9); border-radius: 999px; overflow: hidden; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9f1c, #ff3b5c, #22e55f, #2998ff); }
   .hud-time { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); }
 
-  .stage-wrap {
-    position: relative; width: 100%; max-width: 720px; flex: 1; overflow: hidden;
-    background: #110c1d;
-    touch-action: none;
-  }
+  .stage-wrap { position: relative; width: 100%; max-width: 560px; flex: 1; overflow: hidden; }
   canvas#gameCanvas { width: 100%; height: 100%; display: block; }
 
-  /* BARRA INFERIOR DE 5 CORREDORES */
-  .lanes-footer {
-    width: 100%; max-width: 720px; height: 78px;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-    padding: 6px 8px 10px;
-    background: rgba(9, 6, 18, 0.96);
-    border-top: 2px solid rgba(217, 70, 239, 0.45);
-    touch-action: none;
+  .hex-bar {
+    position: relative; width: 100%; max-width: 560px; height: 106px;
+    display: grid; gap: 8px; padding: 6px 12px 14px; z-index: 15;
+    background: linear-gradient(180deg, rgba(9,7,18,0.12), rgba(9,7,18,0.96));
   }
-  .lane-btn {
-    position: relative;
-    border-radius: 14px;
-    border: 2px solid rgba(244, 114, 182, 0.45);
-    background: linear-gradient(180deg, rgba(168, 85, 247, 0.14), rgba(34, 12, 56, 0.78));
-    color: #fff;
-    font-weight: 900;
-    font-size: 0.78rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    overflow: hidden;
-    transition: transform 0.06s, box-shadow 0.08s;
+  .hex-btn {
+    position: relative; border: none; background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    touch-action: manipulation; transition: transform 0.06s, filter 0.08s;
   }
-  .lane-btn small { font-size: 0.62rem; color: #f5d0fe; opacity: 0.85; }
-  .lane-btn.active {
-    transform: translateY(2px);
-    border-color: #fdf4ff;
-    background: linear-gradient(180deg, rgba(232, 121, 249, 0.75), rgba(134, 25, 143, 0.92));
-    box-shadow: 0 0 18px rgba(217, 70, 239, 0.85);
+  .hex-shape {
+    width: 100%; height: 74px;
+    clip-path: polygon(18% 0%, 82% 0%, 100% 50%, 82% 100%, 18% 100%, 0% 50%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #080910; font-weight: 900; font-size: 1rem;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,0.45);
   }
-  .lane-btn.target-glow {
-    box-shadow: inset 0 -10px 0 rgba(232, 121, 249, 0.9);
+  .hex-shape small { font-size: 0.66rem; font-weight: 900; opacity: 0.85; }
+  .hex-btn.active .hex-shape {
+    transform: scale(0.92); filter: brightness(1.48);
+    box-shadow: 0 0 26px #ffffff, inset 0 0 14px #ffffff;
   }
 
   .toast {
-    position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
-    background: rgba(255,71,87,0.95); color: #fff; font-weight: 900;
-    padding: 8px 16px; border-radius: 12px; font-size: 0.9rem;
-    pointer-events: none; opacity: 0; transition: opacity .14s; z-index: 20;
+    position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(255,71,87,0.94); color: #fff; font-weight: 900;
+    padding: 8px 16px; border-radius: 12px; font-size: 0.92rem;
+    pointer-events: none; opacity: 0; transition: opacity .14s; z-index: 25;
   }
   .toast.show { opacity: 1; }
-  .toast.good { background: rgba(217,70,239,0.95); color: #fff; }
+  .toast.good { background: rgba(34,229,95,0.95); color: #07140b; }
 
   .modal {
-    position: fixed; inset: 0; background: rgba(6,8,14,0.88);
+    position: fixed; inset: 0; background: rgba(6,5,13,0.9);
     display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40;
   }
   .modal.active { display: flex; }
   .modal-box {
-    width: 100%; max-width: 400px; background: var(--panel);
-    border: 1px solid var(--border); border-radius: 18px; padding: 22px; text-align: center;
+    width: 100%; max-width: 390px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 20px; padding: 22px; text-align: center;
   }
-  .pct-big {
-    font-size: 3rem; font-weight: 900; margin: 6px 0;
-    background: linear-gradient(90deg, #00e5a3, #00bbf9);
+  .score-pct {
+    font-size: 3.2rem; font-weight: 900; margin: 6px 0;
+    background: linear-gradient(90deg, #22e55f, #2998ff, #ffd426);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-  .stat-pill { background: var(--panel-2); border-radius: 10px; padding: 9px 6px; }
+  .stat-pill { background: #1d1933; border-radius: 10px; padding: 10px 6px; }
   .stat-pill span { display: block; font-size: 0.68rem; color: var(--muted); }
-  .stat-pill strong { font-size: 1.05rem; }
+  .stat-pill strong { font-size: 1.08rem; }
   .modal-actions { display: flex; flex-direction: column; gap: 8px; }
 </style>
 </head>
@@ -217,86 +181,80 @@
 <!-- MENU -->
 <div id="menu-screen" class="screen active">
   <div class="brand">
-    <h1>Groove Brasil PWA Studio</h1>
-    <p>5 Corredores • Começa devagar e acelera até passar de fase</p>
+    <h1>Groove Brasil PWA</h1>
+    <p>Samuel &amp; Clenilson • Música sob demanda • Trilhas no ritmo • 1% a 100%</p>
   </div>
 
   <div class="card">
-    <div class="card-title">1. Modo / Estilo de Marcação</div>
+    <div class="card-title">1. Escolha o Instrumento</div>
     <div class="inst-grid" id="instGrid">
-      <button class="choice-btn" data-inst="drums"><span>🥁</span><span>Batida</span><small>5 corredores</small></button>
-      <button class="choice-btn selected" data-inst="bass"><span>🎸</span><span>Groove</span><small>5 corredores</small></button>
-      <button class="choice-btn" data-inst="guitar"><span>⚡</span><span>Riff</span><small>5 corredores</small></button>
-      <button class="choice-btn" data-inst="keyboard"><span>🎹</span><span>Melodia</span><small>5 corredores</small></button>
+      <button class="inst-btn selected" data-inst="bass"><span class="ico">🎸</span><span>Baixo</span></button>
+      <button class="inst-btn" data-inst="drums"><span class="ico">🥁</span><span>Bateria</span></button>
+      <button class="inst-btn" data-inst="guitar"><span class="ico">⚡</span><span>Guitarra</span></button>
     </div>
   </div>
 
   <div class="card">
     <div class="card-title">
-      <span>2. Músicas da Galeria (Salvas Permanentemente)</span>
-      <span id="libCount" style="color:var(--accent-2);">0 salvas</span>
+      <span>2. Músicas e Fundo da Galeria</span>
+      <span id="trackCount" style="color:var(--accent);">0 salvas</span>
     </div>
     <div class="file-row">
       <label class="file-label" for="audioFileInput">
-        <span>📂</span><span>Adicionar Música da Galeria (MP3, WAV, OGG, M4A)</span>
+        <span>📂</span><span>Carregar Música (MP3, WAV, OGG, M4A)</span>
       </label>
       <input type="file" id="audioFileInput" accept="audio/*" multiple />
+      <label class="file-label secondary-upload" for="bgFileInput">
+        <span>🖼️</span><span>Trocar Fundo</span>
+      </label>
+      <input type="file" id="bgFileInput" accept="image/*" />
     </div>
-    <div class="custom-status" id="customStatus">
-      <span>As músicas adicionadas ficam salvas no app até você clicar em <strong>Excluir</strong>.</span>
-    </div>
-    <div class="library-list" id="libraryList"></div>
+    <div class="track-list" id="trackList"></div>
   </div>
 
   <div class="card" id="phasesCard">
-    <div class="card-title">
-      <span>3. Ritmos Brasileiros (Fases Nativas)</span>
-      <span id="usePhaseBadge" style="color:var(--accent);">Ativo</span>
-    </div>
+    <div class="card-title">3. Fases Brasileiras</div>
     <div class="phase-list" id="phaseList"></div>
   </div>
 
-  <button class="btn-primary" id="startBtn">▶ TOCAR AGORA</button>
+  <button class="btn-primary" id="startBtn">▶ TOCAR MÚSICA COMPLETA</button>
 </div>
 
 <!-- JOGO -->
 <div id="game-screen" class="screen">
-  <div class="game-shell" id="gameShell">
-    <div class="hud">
-      <div class="hud-top">
-        <div class="hud-actions">
-          <button class="btn-secondary" id="backBtn">← Menu</button>
-          <button class="btn-secondary" id="rotateBtn">↻ Girar</button>
-        </div>
-        <span class="section-badge" id="sectionBadge">Lento • 1.0x</span>
-        <div class="hud-stats">
-          <div>% <b id="pctVal">0</b></div>
-          <div>COMBO <b id="comboVal">0</b></div>
-        </div>
+  <div class="hud">
+    <div class="hud-top">
+      <div class="hud-actions">
+        <button class="btn-secondary" id="backBtn">← Menu</button>
+        <button class="btn-secondary" id="toggleMusicBtn">🔊 Música: ON</button>
       </div>
-      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="hud-time">
-        <span id="phaseTitleHud">Fase 1</span>
-        <span id="timeHud">0:00 / 1:00</span>
+      <span class="section-badge" id="sectionBadge">Intro</span>
+      <div class="hud-stats">
+        <div>NOTA <b id="pctHud">1%</b></div>
+        <div>COMBO <b id="comboHud">0</b></div>
       </div>
     </div>
-
-    <div class="stage-wrap" id="stageWrap">
-      <canvas id="gameCanvas"></canvas>
-      <div class="toast" id="toast">ERRO</div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="hud-time">
+      <span id="phaseTitleHud">Fase 1</span>
+      <span id="timeHud">0:00 / 1:00</span>
     </div>
-
-    <!-- 5 CORREDORES -->
-    <div class="lanes-footer" id="lanesFooter"></div>
   </div>
+
+  <div class="stage-wrap">
+    <canvas id="gameCanvas"></canvas>
+    <div class="toast" id="toast">BOA</div>
+  </div>
+
+  <div class="hex-bar" id="hexBar"></div>
 </div>
 
-<!-- RESULTADO FINAL -->
+<!-- AVALIAÇÃO FINAL (1% A 100%) -->
 <div class="modal" id="winModal">
   <div class="modal-box">
-    <h2 style="margin:0;color:var(--accent);">Fase Concluída!</h2>
+    <h2 style="margin:0;color:var(--accent);">Música Concluída!</h2>
     <p id="winSubtitle" style="margin:4px 0 0;color:var(--muted);font-size:0.84rem;"></p>
-    <div class="pct-big" id="finalPct">0%</div>
+    <div class="score-pct" id="finalPct">1%</div>
     <div id="finalRank" style="font-weight:800;color:var(--warn);margin-bottom:8px;"></div>
     <div class="modal-stats">
       <div class="stat-pill"><span>Acertos</span><strong id="winHits">0</strong></div>
@@ -304,8 +262,7 @@
       <div class="stat-pill"><span>Combo Máx.</span><strong id="winCombo">0</strong></div>
     </div>
     <div class="modal-actions">
-      <button class="btn-primary" id="nextPhaseBtn">Próxima Fase ▶</button>
-      <button class="btn-secondary" id="retryBtn">Tocar Novamente</button>
+      <button class="btn-primary" id="retryBtn">Tocar Novamente</button>
       <button class="btn-secondary" id="winMenuBtn">Voltar ao Menu</button>
     </div>
   </div>
@@ -315,18 +272,18 @@
 // ========== PWA MANIFEST + SERVICE WORKER ==========
 (() => {
   const manifest = {
-    name: "Groove Brasil PWA Studio",
+    name: "Groove Brasil PWA",
     short_name: "GrooveBR",
     start_url: ".",
     display: "standalone",
-    background_color: "#080b12",
-    theme_color: "#080b12",
+    background_color: "#090712",
+    theme_color: "#090712",
     icons: [{
       src: "data:image/svg+xml," + encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-          <rect width="128" height="128" rx="26" fill="#080b12"/>
-          <circle cx="64" cy="64" r="44" fill="#d946ef"/>
-          <text x="64" y="80" text-anchor="middle" font-size="54" font-family="sans-serif" font-weight="900" fill="#fff">G</text>
+          <rect width="128" height="128" rx="24" fill="#090712"/>
+          <circle cx="64" cy="64" r="46" fill="#22e55f"/>
+          <text x="64" y="78" text-anchor="middle" font-size="52" font-family="sans-serif" font-weight="bold" fill="#090712">G</text>
         </svg>`
       ),
       sizes: "128x128",
@@ -339,98 +296,88 @@
   document.head.appendChild(link);
 
   if ("serviceWorker" in navigator) {
-    const swCode = `
-      const CACHE = "groove-br-pwa-lanes-v3";
-      self.addEventListener("install", e => {
-        e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"])));
-        self.skipWaiting();
-      });
-      self.addEventListener("fetch", e => {
-        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
-      });
+    const sw = `
+      const C = "groove-samuel-clenilson-v1";
+      self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(["./"]))));
+      self.addEventListener("fetch", e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
     `;
-    const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
-    navigator.serviceWorker.register(swUrl).catch(() => {});
+    navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: "application/javascript" }))).catch(() => {});
   }
 })();
 
-// ========== INDEXEDDB (PERSISTÊNCIA DAS MÚSICAS DA GALERIA) ==========
-const DB_NAME = "GrooveBrasilTracksDB";
-const DB_VERSION = 1;
-const STORE_TRACKS = "tracks";
-
-function openTracksDB() {
+// ========== INDEXEDDB (MÚSICAS E FUNDO SALVOS) ==========
+const DB_NAME = "GrooveBrasilDuoDB";
+function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = e => {
       const db = e.target.result;
-      if (!db.objectStoreNames.contains(STORE_TRACKS)) {
-        db.createObjectStore(STORE_TRACKS, { keyPath: "id" });
-      }
+      if (!db.objectStoreNames.contains("tracks")) db.createObjectStore("tracks", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("assets")) db.createObjectStore("assets", { keyPath: "id" });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
-
-async function dbSaveTrack(record) {
-  const db = await openTracksDB();
+async function dbPut(store, item) {
+  const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_TRACKS, "readwrite");
-    tx.objectStore(STORE_TRACKS).put(record);
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).put(item);
     tx.oncomplete = () => resolve(true);
     tx.onerror = () => reject(tx.error);
   });
 }
-
-async function dbGetAllTracks() {
-  const db = await openTracksDB();
+async function dbGetAll(store) {
+  const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_TRACKS, "readonly");
-    const req = tx.objectStore(STORE_TRACKS).getAll();
+    const tx = db.transaction(store, "readonly");
+    const req = tx.objectStore(store).getAll();
     req.onsuccess = () => resolve(req.result || []);
     req.onerror = () => reject(req.error);
   });
 }
-
-async function dbDeleteTrack(id) {
-  const db = await openTracksDB();
+async function dbGet(store, id) {
+  const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_TRACKS, "readwrite");
-    tx.objectStore(STORE_TRACKS).delete(id);
+    const tx = db.transaction(store, "readonly");
+    const req = tx.objectStore(store).get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbDelete(store, id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).delete(id);
     tx.oncomplete = () => resolve(true);
     tx.onerror = () => reject(tx.error);
   });
 }
 
-// ========== 5 CORREDORES ==========
-const LANE_COUNT = 5;
-const LANE_KEYS = ["d", "f", " ", "j", "k"];
-const LANE_LABELS = ["D", "F", "SPACE", "J", "K"];
-
+// ========== DADOS ==========
+const INSTRUMENTS = {
+  bass:   { name: "Baixo",    lanes: 4, labels: ["E", "A", "D", "G"], keys: ["a", "s", "d", "f"], alt: ["1", "2", "3", "4"], hints: ["A / 1", "S / 2", "D / 3", "F / 4"], colors: ["#ff3b5c", "#22e55f", "#2998ff", "#ffd426"] },
+  drums:  { name: "Bateria",  lanes: 2, labels: ["L", "R"],           keys: ["a", "d"],           alt: ["arrowleft", "arrowright"], hints: ["A / ←", "D / →"], colors: ["#2998ff", "#ff3b5c"] },
+  guitar: { name: "Guitarra", lanes: 4, labels: ["G", "B", "E", "A"], keys: ["a", "s", "d", "f"], alt: ["1", "2", "3", "4"], hints: ["A / 1", "S / 2", "D / 3", "F / 4"], colors: ["#ff3b5c", "#22e55f", "#2998ff", "#ffd426"] }
+};
 const PHASES = [
-  { id: 0, name: "1. Sertanejo Raiz", bpm: 78,  duration: 60 },
-  { id: 1, name: "2. Pop Nacional",   bpm: 96,  duration: 68 },
-  { id: 2, name: "3. Bossa Nova",     bpm: 110, duration: 74 },
-  { id: 3, name: "4. Samba",          bpm: 122, duration: 80 },
-  { id: 4, name: "5. Forró",          bpm: 134, duration: 84 },
-  { id: 5, name: "6. Rock Nacional",  bpm: 146, duration: 90 }
+  { id: 0, name: "1. Sertanejo Raiz", bpm: 78,  duration: 60, density: 0.45 },
+  { id: 1, name: "2. Pop Nacional",   bpm: 94,  duration: 68, density: 0.58 },
+  { id: 2, name: "3. Bossa Nova",     bpm: 108, duration: 74, density: 0.68 },
+  { id: 3, name: "4. Samba",          bpm: 120, duration: 80, density: 0.78 },
+  { id: 4, name: "5. Forró",          bpm: 134, duration: 86, density: 0.86 },
+  { id: 5, name: "6. Rock Nacional",  bpm: 148, duration: 92, density: 0.94 }
 ];
-
 const SECTIONS = [
-  { at: 0.00, name: "Início (Devagar)" },
-  { at: 0.20, name: "Aquecendo" },
-  { at: 0.42, name: "Acelerando" },
-  { at: 0.65, name: "Ritmo Forte" },
-  { at: 0.85, name: "Velocidade Máxima" }
+  { at: 0.00, name: "Intro" }, { at: 0.14, name: "Verso" }, { at: 0.34, name: "Refrão" },
+  { at: 0.54, name: "Ponte" }, { at: 0.70, name: "Solo" },  { at: 0.88, name: "Final" }
 ];
-
-const STORE_KEY = "groove_brasil_studio_scores_v1";
+const STORE_KEY = "groove_brasil_duo_scores_v1";
 let save = JSON.parse(localStorage.getItem(STORE_KEY) || '{"best":{}}');
-let selectedInst = "bass";
-let selectedPhase = 0;
-let savedTracks = [];
-let selectedTrackId = null;
+let selectedInst = "bass", selectedPhase = 0, savedTracks = [], selectedTrackId = null;
+let customBgImg = null;
 
 function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(save)); }
 function fmtTime(sec) {
@@ -438,8 +385,9 @@ function fmtTime(sec) {
   return `${Math.floor(sec / 60)}:${sec % 60 < 10 ? "0" : ""}${sec % 60}`;
 }
 
-// ========== WEB AUDIO + GERADOR PROGRESSIVO DE BLOCOS ==========
-let audioCtx = null, customSource = null;
+// ========== WEB AUDIO (APENAS MÚSICA, SEM SOM NOS BOTÕES) ==========
+let audioCtx = null, musicSource = null, musicGain = null, analyser = null, freqData = null;
+let activeBuffer = null, musicEnabled = true, musicStartOffset = 0, musicStartedAt = 0, musicPlaying = false;
 
 function ensureAudio() {
   if (!audioCtx) {
@@ -449,172 +397,147 @@ function ensureAudio() {
   if (audioCtx.state === "suspended") audioCtx.resume();
 }
 
-function buildProgressiveNotesFromBuffer(decoded) {
-  const ch = decoded.getChannelData(0);
-  const sr = decoded.sampleRate;
-  const dur = decoded.duration;
-  const hop = Math.floor(sr * 0.05);
-
-  const energies = [];
-  let maxRms = 0.0001;
-  for (let i = 0; i + hop < ch.length; i += hop) {
-    let sum = 0;
-    for (let j = 0; j < hop; j += 4) {
-      const v = ch[i + j];
-      sum += v * v;
-    }
-    const rms = Math.sqrt(sum / (hop / 4));
-    if (rms > maxRms) maxRms = rms;
-    energies.push({ time: i / sr, rms });
+function stopMusic(resetOffset = true) {
+  if (musicSource) {
+    try { musicSource.stop(); } catch (_) {}
+    musicSource.disconnect();
+    musicSource = null;
   }
-
-  const notesOut = [];
-  let lastNoteTime = 1.0;
-  let prevLane = -1;
-  let prevEnergy = 0;
-  const pattern = [0, 2, 4, 1, 3, 2, 0, 3, 1, 4];
-  let stepIdx = 0;
-
-  for (let k = 0; k < energies.length; k++) {
-    const { time: t, rms } = energies[k];
-    if (t < 1.5 || t > dur - 1.0) continue;
-
-    const progress = Math.min(1, Math.max(0, t / dur));
-    const minGap = 0.85 - progress * 0.61;
-    const maxGap = 1.35 - progress * 0.85;
-
-    const norm = rms / maxRms;
-    const isPeak = norm > 0.22 && (norm - prevEnergy > 0.04 || norm > 0.45);
-    const elapsed = t - lastNoteTime;
-
-    if ((isPeak && elapsed >= minGap) || elapsed >= maxGap) {
-      let lane = (pattern[stepIdx % pattern.length] + Math.floor(norm * 5)) % LANE_COUNT;
-      if (lane === prevLane) lane = (lane + 1) % LANE_COUNT;
-
-      notesOut.push({ time: t, lane, hit: false, missed: false });
-      prevLane = lane;
-      lastNoteTime = t;
-      stepIdx++;
-    }
-    prevEnergy = norm;
-  }
-
-  return notesOut;
+  musicPlaying = false;
+  if (resetOffset) musicStartOffset = 0;
 }
 
-async function analyzeAndSaveFile(file) {
+function playMusicFrom(offsetSec = 0) {
+  if (!activeBuffer || !musicEnabled) return;
   ensureAudio();
-  const arrayBuf = await file.arrayBuffer();
-  const decoded = await audioCtx.decodeAudioData(arrayBuf.slice(0));
-  const laneNotes = buildProgressiveNotesFromBuffer(decoded).map(n => ({ time: n.time, lane: n.lane }));
+  stopMusic(false);
+  const safeOffset = Math.max(0, Math.min(offsetSec, Math.max(0, activeBuffer.duration - 0.05)));
+  musicSource = audioCtx.createBufferSource();
+  musicSource.buffer = activeBuffer;
+  musicGain = audioCtx.createGain();
+  musicGain.gain.value = 0.95;
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 128;
+  freqData = new Uint8Array(analyser.frequencyBinCount);
+  musicSource.connect(musicGain);
+  musicGain.connect(analyser);
+  analyser.connect(audioCtx.destination);
+  musicSource.start(0, safeOffset);
+  musicStartOffset = safeOffset;
+  musicStartedAt = audioCtx.currentTime;
+  musicPlaying = true;
+}
 
+// ========== ANÁLISE DE RITMO ==========
+async function analyzeFileToTrack(file) {
+  ensureAudio();
+  const ab = await file.arrayBuffer();
+  const decoded = await audioCtx.decodeAudioData(ab.slice(0));
+  const ch = decoded.getChannelData(0);
+  const sr = decoded.sampleRate;
+  const hop = Math.floor(sr * 0.05);
+  const rms = [];
+  for (let i = 0; i < ch.length; i += hop) {
+    let s = 0; const end = Math.min(ch.length, i + hop);
+    for (let j = i; j < end; j++) s += ch[j] * ch[j];
+    rms.push(Math.sqrt(s / Math.max(1, end - i)));
+  }
+  const maxR = Math.max(0.001, ...rms);
+  const norm = rms.map(v => v / maxR);
+  const buildForLanes = (lanes) => {
+    const out = []; let lastT = 1.6;
+    for (let i = 2; i < norm.length - 2; i++) {
+      const t = i * 0.05;
+      if (t < 1.8 || t > decoded.duration - 1.0) continue;
+      const avg = (norm[i - 2] + norm[i - 1] + norm[i] + norm[i + 1] + norm[i + 2]) / 5;
+      if (norm[i] >= norm[i - 1] && norm[i] >= norm[i + 1] && norm[i] > 0.34 && norm[i] > avg * 1.12 && (t - lastT) >= 0.24) {
+        out.push({ time: t, lane: Math.floor(((norm[i] * 7919 + i * 37) % 1000) / 1000 * lanes), sustain: norm[i] > 0.78 ? 0.35 : 0, hit: false, missed: false });
+        lastT = t;
+      }
+    }
+    if (out.length < 10) {
+      for (let t = 1.8; t < decoded.duration - 1.0; t += 0.5) out.push({ time: t, lane: Math.floor(t * 2) % lanes, sustain: 0, hit: false, missed: false });
+    }
+    return out;
+  };
   const record = {
     id: "trk_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
     name: file.name.replace(/\.[^.]+$/, ""),
-    mimeType: file.type || "audio/mpeg",
-    audioBlob: new Blob([arrayBuf], { type: file.type || "audio/mpeg" }),
+    blob: new Blob([ab], { type: file.type || "audio/mpeg" }),
     duration: decoded.duration,
-    laneNotes,
+    charts: { bass: buildForLanes(4), guitar: buildForLanes(4), drums: buildForLanes(2) },
     createdAt: Date.now()
   };
-  await dbSaveTrack(record);
+  await dbPut("tracks", record);
   return record;
 }
 
-function generatePhaseNotes(phase) {
-  const baseStep = 60 / phase.bpm;
-  const list = [];
-  let t = 1.8, idx = 0;
-  const pattern = [0, 2, 4, 2, 1, 3, 2, 4, 1, 0];
-
-  while (t < phase.duration - 1.0) {
-    const progress = Math.min(1, t / phase.duration);
-    const speedFactor = 1.55 - progress * 0.90;
-    list.push({
-      time: t,
-      lane: pattern[(idx + Math.floor(idx / 8)) % pattern.length],
-      hit: false,
-      missed: false
-    });
-    t += Math.max(0.24, baseStep * speedFactor);
-    idx++;
+function generatePhaseChart(phase, instKey) {
+  const lanes = INSTRUMENTS[instKey].lanes;
+  const step = 60 / phase.bpm;
+  const notes = [];
+  let t = 2.0, idx = 0, seed = (phase.id + 1) * 1337 + instKey.length * 41;
+  const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  while (t < phase.duration - 1.5) {
+    const prog = t / phase.duration;
+    const intense = (prog > 0.34 && prog < 0.54) || (prog > 0.70 && prog < 0.88);
+    if (rand() < Math.min(1, phase.density + (intense ? 0.15 : -0.05)) || idx % 2 === 0) {
+      notes.push({ time: t, lane: Math.floor(rand() * lanes), sustain: (intense && rand() < 0.25) ? step * 1.1 : 0, hit: false, missed: false });
+    }
+    t += step; idx++;
   }
-  return list;
+  return notes;
 }
 
-// ========== UI DOS 5 CORREDORES ==========
-const lanesFooter = document.getElementById("lanesFooter");
-const laneBtnEls = [];
-const laneFlash = [0, 0, 0, 0, 0];
-
-function buildLanesFooter() {
-  lanesFooter.innerHTML = "";
-  laneBtnEls.length = 0;
-  for (let i = 0; i < LANE_COUNT; i++) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "lane-btn";
-    b.innerHTML = `<span>#${i + 1}</span><small>${LANE_LABELS[i]}</small>`;
-    b.addEventListener("pointerdown", e => {
-      e.preventDefault();
-      triggerLane(i);
-    });
-    lanesFooter.appendChild(b);
-    laneBtnEls.push(b);
-  }
-}
-buildLanesFooter();
-
-// ========== RENDER BIBLIOTECA & FASES ==========
-const libraryList = document.getElementById("libraryList");
+// ========== MENU & BIBLIOTECA ==========
+const trackList = document.getElementById("trackList");
 const phaseList = document.getElementById("phaseList");
-const customStatus = document.getElementById("customStatus");
-const libCount = document.getElementById("libCount");
-const usePhaseBadge = document.getElementById("usePhaseBadge");
+const trackCount = document.getElementById("trackCount");
 
-async function refreshLibrary() {
-  savedTracks = await dbGetAllTracks();
+async function refreshTracks() {
+  savedTracks = await dbGetAll("tracks");
   savedTracks.sort((a, b) => b.createdAt - a.createdAt);
-  libCount.textContent = `${savedTracks.length} ${savedTracks.length === 1 ? "salva" : "salvas"}`;
-  libraryList.innerHTML = "";
-
+  trackCount.textContent = `${savedTracks.length} ${savedTracks.length === 1 ? "salva" : "salvas"}`;
+  trackList.innerHTML = "";
   savedTracks.forEach(t => {
-    const count = (t.laneNotes || []).length;
     const best = save.best[`${selectedInst}_${t.id}`];
     const div = document.createElement("div");
-    div.className = "lib-item" + (selectedTrackId === t.id ? " selected" : "");
+    div.className = "track-item" + (selectedTrackId === t.id ? " selected" : "");
     div.innerHTML = `
       <div>
-        <div class="phase-name">🎵 ${t.name}</div>
-        <div class="phase-meta">${fmtTime(t.duration)} • ${count > 0 ? count + " blocos" : "Pronta para tocar"}</div>
+        <div class="item-name">🎵 ${t.name}</div>
+        <div class="item-meta">${fmtTime(t.duration)} • Ritmo sincronizado</div>
       </div>
-      <div class="phase-right">
+      <div class="item-right">
         <span>${best !== undefined ? best + "%" : "Salva"}</span>
+        <button class="btn-play-mini" data-play="${t.id}">▶ Tocar</button>
         <button class="btn-del" data-del="${t.id}">Excluir</button>
       </div>
     `;
-    div.addEventListener("click", e => {
+    div.addEventListener("click", async e => {
+      const playBtn = e.target.closest("[data-play]");
+      if (playBtn) {
+        e.stopPropagation();
+        selectedTrackId = playBtn.dataset.play;
+        await refreshTracks(); renderPhases();
+        startRun(true);
+        return;
+      }
       const delBtn = e.target.closest("[data-del]");
       if (delBtn) {
         e.stopPropagation();
         const id = delBtn.dataset.del;
-        dbDeleteTrack(id).then(() => {
-          if (selectedTrackId === id) selectedTrackId = null;
-          refreshLibrary();
-          renderPhases();
-        });
+        await dbDelete("tracks", id);
+        if (selectedTrackId === id) selectedTrackId = null;
+        await refreshTracks(); renderPhases();
         return;
       }
       selectedTrackId = t.id;
-      refreshLibrary();
-      renderPhases();
+      await refreshTracks(); renderPhases();
     });
-    libraryList.appendChild(div);
+    trackList.appendChild(div);
   });
-
-  usePhaseBadge.textContent = selectedTrackId ? "Desativado (usando galeria)" : "Ativo";
-  usePhaseBadge.style.color = selectedTrackId ? "var(--muted)" : "var(--accent)";
-  document.getElementById("phasesCard").style.opacity = selectedTrackId ? "0.6" : "1";
+  document.getElementById("phasesCard").style.opacity = selectedTrackId ? "0.58" : "1";
 }
 
 function renderPhases() {
@@ -625,62 +548,161 @@ function renderPhases() {
     div.className = "phase-item" + (!selectedTrackId && p.id === selectedPhase ? " selected" : "");
     div.innerHTML = `
       <div>
-        <div class="phase-name">${p.name}</div>
-        <div class="phase-meta">${p.bpm} BPM • ${fmtTime(p.duration)}</div>
+        <div class="item-name">${p.name}</div>
+        <div class="item-meta">${p.bpm} BPM • ${fmtTime(p.duration)}</div>
       </div>
-      <div class="phase-right">${best !== undefined ? `Melhor: ${best}%` : "Jogar"}</div>
+      <div class="item-right">${best !== undefined ? `Nota: ${best}%` : "Jogar"}</div>
     `;
-    div.onclick = () => {
-      selectedTrackId = null;
-      selectedPhase = p.id;
-      refreshLibrary();
-      renderPhases();
-    };
+    div.onclick = () => { selectedTrackId = null; selectedPhase = p.id; refreshTracks(); renderPhases(); };
     phaseList.appendChild(div);
   });
 }
 
-document.getElementById("instGrid").addEventListener("click", e => {
-  const btn = e.target.closest(".choice-btn");
+document.getElementById("instGrid").addEventListener("click", async e => {
+  const btn = e.target.closest(".inst-btn");
   if (!btn) return;
   selectedInst = btn.dataset.inst;
-  document.querySelectorAll("#instGrid .choice-btn").forEach(b => b.classList.toggle("selected", b === btn));
-  refreshLibrary();
-  renderPhases();
+  document.querySelectorAll(".inst-btn").forEach(b => b.classList.toggle("selected", b === btn));
+  await refreshTracks(); renderPhases();
 });
 
 document.getElementById("audioFileInput").addEventListener("change", async e => {
   const files = Array.from(e.target.files || []);
   if (!files.length) return;
-  customStatus.innerHTML = `<span>Salvando e analisando ${files.length} música(s)...</span>`;
-  let lastSaved = null;
-  for (const f of files) {
-    try { lastSaved = await analyzeAndSaveFile(f); } catch (err) { console.error(err); }
-  }
+  let last = null;
+  for (const f of files) { try { last = await analyzeFileToTrack(f); } catch (err) { console.error(err); } }
   e.target.value = "";
-  if (lastSaved) {
-    selectedTrackId = lastSaved.id;
-    customStatus.innerHTML = `<span>Salva permanentemente: <strong>${lastSaved.name}</strong></span>`;
-  } else {
-    customStatus.innerHTML = `<span style="color:var(--danger);">Não foi possível decodificar o áudio selecionado.</span>`;
-  }
-  await refreshLibrary();
-  renderPhases();
+  if (last) selectedTrackId = last.id;
+  await refreshTracks(); renderPhases();
 });
 
-refreshLibrary();
-renderPhases();
+document.getElementById("bgFileInput").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  await dbPut("assets", { id: "bg_photo", blob: file });
+  await loadCustomBg();
+  e.target.value = "";
+});
 
-// ========== LOOP DO JOGO (5 CORREDORES) ==========
+async function loadCustomBg() {
+  const rec = await dbGet("assets", "bg_photo");
+  if (!rec || !rec.blob) return;
+  const img = new Image();
+  img.onload = () => { customBgImg = img; };
+  img.src = URL.createObjectURL(rec.blob);
+}
+
+refreshTracks(); renderPhases(); loadCustomBg();
+
+// ========== DESENHO DO FUNDO DA FOTO (SAMUEL & CLENILSON) ==========
+function drawDuoArtworkBackground(ctx, w, h, energy) {
+  if (customBgImg) {
+    const scale = Math.max(w / customBgImg.width, h / customBgImg.height);
+    const dw = customBgImg.width * scale, dh = customBgImg.height * scale;
+    ctx.drawImage(customBgImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    ctx.fillStyle = "rgba(9, 7, 18, 0.56)";
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+
+  // Céu pôr do sol urbano da foto
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+  sky.addColorStop(0, "#3b82f6");
+  sky.addColorStop(0.32, "#f97316");
+  sky.addColorStop(0.68, "#facc15");
+  sky.addColorStop(1, "#4c1d95");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  // Skyline / prédios ao fundo
+  ctx.fillStyle = "rgba(38, 28, 74, 0.65)";
+  const towers = [0.06, 0.16, 0.28, 0.42, 0.58, 0.74, 0.86];
+  towers.forEach((tx, i) => {
+    const bw = w * 0.11, bh = h * (0.16 + (i % 3) * 0.06);
+    ctx.fillRect(w * tx, h * 0.56 - bh, bw, bh);
+  });
+
+  // Título da dupla no topo
+  ctx.save();
+  ctx.translate(w * 0.26, h * 0.16);
+  ctx.rotate(-0.14);
+  ctx.fillStyle = "#111827";
+  ctx.strokeStyle = "#fde047";
+  ctx.lineWidth = 2;
+  ctx.font = "900 18px system-ui, sans-serif";
+  ctx.fillText("SAMUEL & CLENILSON", -82, 0);
+  ctx.strokeText("SAMUEL & CLENILSON", -82, 0);
+  ctx.fillStyle = "#00e5a3";
+  ctx.font = "800 10px system-ui, sans-serif";
+  ctx.fillText("OS TECLADISTAS • A DUPLA", -62, 14);
+  ctx.restore();
+
+  // Personagem 1: Tecladista (esquerda) + Casio
+  const p1x = w * 0.24, p1y = h * 0.66;
+  ctx.fillStyle = "#0284c7";
+  ctx.beginPath(); ctx.roundRect(p1x - 36, p1y - 44, 72, 92, 16); ctx.fill();
+  ctx.fillStyle = "#8b5a3c";
+  ctx.beginPath(); ctx.arc(p1x, p1y - 66, 23, 0, Math.PI * 2); ctx.fill();
+
+  // Teclado Casio
+  ctx.save();
+  ctx.translate(p1x + 8, p1y + 12);
+  ctx.rotate(-0.16);
+  ctx.fillStyle = "#1f2937";
+  ctx.fillRect(-75, -10, 155, 24);
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(-68, -6, 140, 12);
+  ctx.fillStyle = "#f59e0b";
+  ctx.font = "900 8px sans-serif";
+  ctx.fillText("CASIO", -12, 22);
+  ctx.restore();
+
+  // Personagem 2: Baixista (direita) + Baixo azul-verde
+  const p2x = w * 0.72, p2y = h * 0.65;
+  ctx.fillStyle = "#1f2937";
+  ctx.beginPath(); ctx.roundRect(p2x - 42, p2y - 48, 84, 102, 18); ctx.fill();
+  ctx.fillStyle = "#9a6646";
+  ctx.beginPath(); ctx.arc(p2x, p2y - 72, 24, 0, Math.PI * 2); ctx.fill();
+
+  // Corpo e braço do contrabaixo
+  ctx.save();
+  ctx.translate(p2x - 8, p2y + 4);
+  ctx.rotate(-0.56);
+  const bassGrad = ctx.createLinearGradient(-35, 0, 35, 0);
+  bassGrad.addColorStop(0, "#0ea5e9");
+  bassGrad.addColorStop(1, "#10b981");
+  ctx.fillStyle = bassGrad;
+  ctx.beginPath(); ctx.ellipse(0, 0, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#d97706";
+  ctx.fillRect(26, -5, 115, 10);
+  ctx.restore();
+
+  // Amplificadores
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(w * 0.80, h * 0.78, w * 0.17, h * 0.16);
+  ctx.fillStyle = "#facc15";
+  ctx.font = "800 10px sans-serif";
+  ctx.fillText("Jesus", w * 0.85, h * 0.90);
+
+  // Véu escuro para não atrapalhar a pista do jogo
+  const veil = ctx.createLinearGradient(0, 0, 0, h);
+  veil.addColorStop(0, "rgba(9, 7, 18, 0.48)");
+  veil.addColorStop(0.55, `rgba(9, 7, 18, ${0.64 - energy * 0.10})`);
+  veil.addColorStop(1, "rgba(9, 7, 18, 0.84)");
+  ctx.fillStyle = veil;
+  ctx.fillRect(0, 0, w, h);
+}
+
+// ========== JOGO (HIGHWAY + MÚSICA SOB DEMANDA) ==========
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
-const stageWrap = document.getElementById("stageWrap");
-const gameShell = document.getElementById("gameShell");
+const hexBar = document.getElementById("hexBar");
 const toastEl = document.getElementById("toast");
 
-let running = false, rafId = null, isRotated = false;
-let notes = [], songTime = 0, duration = 60, titleLabel = "";
-let lastFrame = 0, hits = 0, misses = 0, combo = 0, maxCombo = 0;
+let running = false, rafId = null;
+let notes = [], songTime = 0, duration = 60, titleLabel = "", lastFrame = 0;
+let hits = 0, misses = 0, combo = 0, maxCombo = 0;
+let flashLane = -1, flashTimer = 0, sparks = [];
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -689,10 +711,22 @@ function showScreen(id) {
 function showToast(msg, good = false) {
   toastEl.textContent = msg;
   toastEl.className = "toast show" + (good ? " good" : "");
-  setTimeout(() => toastEl.classList.remove("show"), 260);
+  setTimeout(() => toastEl.classList.remove("show"), 320);
 }
-function stopCustomAudio() {
-  if (customSource) { try { customSource.stop(); } catch (_) {} customSource.disconnect(); customSource = null; }
+function buildHexButtons() {
+  const inst = INSTRUMENTS[selectedInst];
+  hexBar.style.gridTemplateColumns = `repeat(${inst.lanes}, 1fr)`;
+  hexBar.innerHTML = "";
+  for (let i = 0; i < inst.lanes; i++) {
+    const btn = document.createElement("button");
+    btn.className = "hex-btn";
+    btn.innerHTML = `<div class="hex-shape" style="background:${inst.colors[i]}"><span>${inst.labels[i]}</span><small>${inst.hints[i]}</small></div>`;
+    btn.addEventListener("pointerdown", e => {
+      e.preventDefault(); handleHit(i);
+      btn.classList.add("active"); setTimeout(() => btn.classList.remove("active"), 130);
+    });
+    hexBar.appendChild(btn);
+  }
 }
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -700,256 +734,193 @@ function resizeCanvas() {
   canvas.height = Math.max(1, rect.height) * devicePixelRatio;
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
 }
-
-function getCurrentTravelTime() {
-  const prog = Math.min(1, Math.max(0, songTime / Math.max(1, duration)));
-  return 3.1 - prog * 1.85;
+function calcPercent() {
+  const total = Math.max(1, notes.length);
+  return Math.max(1, Math.min(100, Math.round(((hits - misses * 0.25) / total) * 100)));
+}
+function updateMusicBtn() {
+  const b = document.getElementById("toggleMusicBtn");
+  b.textContent = musicEnabled ? "🔊 Música: ON" : "🔇 Música: OFF";
 }
 
-async function startRun() {
-  ensureAudio();
-  stopCustomAudio();
-
+async function startRun(forcePlayMusic = true) {
+  ensureAudio(); stopMusic(true); activeBuffer = null;
   if (selectedTrackId) {
     const trk = savedTracks.find(t => t.id === selectedTrackId);
-    if (!trk) { selectedTrackId = null; return startRun(); }
-    const buf = await trk.audioBlob.arrayBuffer();
-    const decoded = await audioCtx.decodeAudioData(buf);
-
-    notes = buildProgressiveNotesFromBuffer(decoded);
-    if (!trk.laneNotes || trk.laneNotes.length < 10) {
-      trk.laneNotes = notes.map(n => ({ time: n.time, lane: n.lane }));
-      dbSaveTrack(trk).then(refreshLibrary).catch(() => {});
-    }
-
-    duration = decoded.duration;
+    if (!trk) { selectedTrackId = null; return startRun(forcePlayMusic); }
+    const arr = await trk.blob.arrayBuffer();
+    activeBuffer = await audioCtx.decodeAudioData(arr);
+    notes = ((trk.charts && trk.charts[selectedInst]) || trk.charts?.bass || []).map(n => ({ ...n, hit: false, missed: false }));
+    duration = trk.duration;
     titleLabel = `🎵 ${trk.name}`;
-
-    customSource = audioCtx.createBufferSource();
-    customSource.buffer = decoded;
-    customSource.connect(audioCtx.destination);
-    customSource.start(0);
+    if (forcePlayMusic && musicEnabled) playMusicFrom(0);
   } else {
     const p = PHASES[selectedPhase];
-    notes = generatePhaseNotes(p);
+    notes = generatePhaseChart(p, selectedInst);
     duration = p.duration;
     titleLabel = p.name;
   }
-
-  songTime = 0; hits = 0; misses = 0; combo = 0; maxCombo = 0;
-  for (let i = 0; i < LANE_COUNT; i++) laneFlash[i] = 0;
-  document.getElementById("phaseTitleHud").textContent = `${titleLabel} • 5 CORREDORES`;
-  document.getElementById("pctVal").textContent = "0";
-  document.getElementById("comboVal").textContent = "0";
-
-  showScreen("game-screen");
-  resizeCanvas();
-  running = true;
-  lastFrame = performance.now();
+  songTime = 0; hits = 0; misses = 0; combo = 0; maxCombo = 0; sparks = [];
+  document.getElementById("phaseTitleHud").textContent = `${titleLabel} • ${INSTRUMENTS[selectedInst].name}`;
+  document.getElementById("pctHud").textContent = "1%"; document.getElementById("comboHud").textContent = "0";
+  updateMusicBtn(); buildHexButtons(); showScreen("game-screen"); resizeCanvas();
+  running = true; lastFrame = performance.now();
   if (rafId) cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(gameLoop);
 }
 
-function updateScoreHud() {
-  const total = Math.max(1, notes.length);
-  const pct = Math.max(0, Math.min(100, Math.round(((hits - misses * 0.25) / total) * 100)));
-  document.getElementById("pctVal").textContent = pct;
-  document.getElementById("comboVal").textContent = combo;
-}
-
-function triggerLane(lane) {
-  if (!running || lane < 0 || lane >= LANE_COUNT) return;
-  laneFlash[lane] = 1;
-  const el = laneBtnEls[lane];
-  if (el) { el.classList.add("active"); setTimeout(() => el.classList.remove("active"), 120); }
-
-  let match = null, bestDiff = Infinity;
+function handleHit(lane) {
+  if (!running) return;
+  flashLane = lane; flashTimer = 0.18;
+  let best = null, bestDiff = Infinity;
   for (const n of notes) {
     if (n.hit || n.missed || n.lane !== lane) continue;
     const d = Math.abs(n.time - songTime);
-    if (d < 0.34 && d < bestDiff) { bestDiff = d; match = n; }
+    if (d < 0.28 && d < bestDiff) { bestDiff = d; best = n; }
   }
-  if (match) {
-    match.hit = true; hits++; combo++; maxCombo = Math.max(maxCombo, combo);
-    showToast("ACERTOU", true);
+  const w = canvas.width / devicePixelRatio, h = canvas.height / devicePixelRatio;
+  const lanes = INSTRUMENTS[selectedInst].lanes;
+  const x = (w / 2 - w * 0.46) + ((lane + 0.5) / lanes) * (w * 0.92);
+  const col = INSTRUMENTS[selectedInst].colors[lane];
+  if (best) {
+    best.hit = true; hits++; combo++; maxCombo = Math.max(maxCombo, combo);
+    for (let i = 0; i < 14; i++) {
+      const a = (Math.PI * 2 * i) / 14, spd = 90 + Math.random() * 150;
+      sparks.push({ x, y: h - 18, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 55, life: 0.38, color: col });
+    }
+    showToast("BOA!", true);
   } else {
-    misses++; combo = 0;
-    showToast("FORA", false);
+    misses++; combo = 0; showToast("ERRO", false);
   }
-  updateScoreHud();
+  document.getElementById("pctHud").textContent = `${calcPercent()}%`;
+  document.getElementById("comboHud").textContent = combo;
 }
 
-stageWrap.addEventListener("pointerdown", e => {
-  if (!running) return;
-  const rect = stageWrap.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const lane = Math.min(LANE_COUNT - 1, Math.max(0, Math.floor((x / rect.width) * LANE_COUNT)));
-  triggerLane(lane);
-});
-
-function drawStage() {
-  const w = canvas.width / devicePixelRatio;
-  const h = canvas.height / devicePixelRatio;
-  const laneW = w / LANE_COUNT;
-  const travel = getCurrentTravelTime();
-  // Linha de marcação elevada acima da base para facilitar a leitura e o toque
-  const hitY = Math.max(80, h - 86);
-
-  ctx.clearRect(0, 0, w, h);
-
-  // 5 Corredores estilo da foto
-  for (let i = 0; i < LANE_COUNT; i++) {
-    const x = i * laneW;
-    const flash = laneFlash[i];
-    const grad = ctx.createLinearGradient(x, 0, x, h);
-    grad.addColorStop(0, `rgba(24, 10, 40, ${0.55 + flash * 0.2})`);
-    grad.addColorStop(0.75, `rgba(120, 27, 132, ${0.18 + flash * 0.45})`);
-    grad.addColorStop(1, `rgba(217, 70, 239, ${0.35 + flash * 0.65})`);
-    ctx.fillStyle = grad;
-    ctx.fillRect(x + 3, 0, laneW - 6, h);
-
-    ctx.strokeStyle = flash > 0.05 ? "rgba(250, 232, 255, 0.95)" : "rgba(232, 121, 249, 0.42)";
-    ctx.lineWidth = flash > 0.05 ? 3 : 1.5;
-    ctx.strokeRect(x + 3, 1, laneW - 6, h - 2);
-
-    // Arco de clique alinhado à linha de marcação elevada
-    const arcRadius = Math.min(laneW * 0.46, Math.max(24, h - hitY));
-    const arcGrad = ctx.createRadialGradient(x + laneW / 2, hitY, 6, x + laneW / 2, hitY, arcRadius * 1.25);
-    arcGrad.addColorStop(0, `rgba(232, 121, 249, ${0.65 + flash * 0.35})`);
-    arcGrad.addColorStop(1, "rgba(232, 121, 249, 0)");
-    ctx.fillStyle = arcGrad;
-    ctx.beginPath();
-    ctx.arc(x + laneW / 2, hitY, arcRadius, Math.PI, 0);
-    ctx.fill();
+function drawHighway() {
+  const w = canvas.width / devicePixelRatio, h = canvas.height / devicePixelRatio;
+  const inst = INSTRUMENTS[selectedInst], lanes = inst.lanes, travel = 2.05;
+  let energy = 0;
+  if (analyser && freqData && musicPlaying) {
+    analyser.getByteFrequencyData(freqData);
+    let s = 0; for (let i = 0; i < 20; i++) s += freqData[i];
+    energy = s / (20 * 255);
   }
+  ctx.clearRect(0, 0, w, h);
+  drawDuoArtworkBackground(ctx, w, h, energy);
 
-  // Linha de marcação elevada
-  ctx.shadowColor = "rgba(232, 121, 249, 0.9)";
-  ctx.shadowBlur = 10;
-  ctx.fillStyle = "rgba(253, 244, 255, 0.92)";
-  ctx.fillRect(0, hitY - 2, w, 4);
-  ctx.shadowBlur = 0;
+  const topY = h * 0.14, botY = h - 8, topHalf = w * 0.15, botHalf = w * 0.46;
+  const xAt = (p, f) => (w / 2 - (topHalf + (botHalf - topHalf) * p)) + f * ((topHalf + (botHalf - topHalf) * p) * 2);
 
-  // Blocos descendo pelos 5 corredores
-  laneBtnEls.forEach(el => el.classList.remove("target-glow"));
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - topHalf, topY); ctx.lineTo(w / 2 + topHalf, topY);
+  ctx.lineTo(w / 2 + botHalf, botY); ctx.lineTo(w / 2 - botHalf, botY);
+  ctx.closePath(); ctx.fillStyle = "rgba(22, 24, 34, 0.78)"; ctx.fill();
+
+  ctx.lineWidth = 6; ctx.strokeStyle = "#ff3b5c";
+  ctx.beginPath(); ctx.moveTo(w / 2 - topHalf, topY); ctx.lineTo(w / 2 - botHalf, botY); ctx.stroke();
+  ctx.strokeStyle = "#2998ff";
+  ctx.beginPath(); ctx.moveTo(w / 2 + topHalf, topY); ctx.lineTo(w / 2 + botHalf, botY); ctx.stroke();
+
+  for (let i = 1; i <= 8; i++) {
+    const p = i / 8, y = topY + (botY - topY) * Math.pow(p, 1.25);
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xAt(p, 0), y); ctx.lineTo(xAt(p, 1), y); ctx.stroke();
+  }
+  for (let i = 0; i < lanes; i++) {
+    const f = (i + 0.5) / lanes;
+    if (flashLane === i && flashTimer > 0) {
+      const grad = ctx.createLinearGradient(0, topY, 0, botY);
+      grad.addColorStop(0, "rgba(255,255,255,0)"); grad.addColorStop(1, inst.colors[i] + "99");
+      ctx.fillStyle = grad; ctx.beginPath();
+      ctx.moveTo(xAt(0, i / lanes), topY); ctx.lineTo(xAt(0, (i + 1) / lanes), topY);
+      ctx.lineTo(xAt(1, (i + 1) / lanes), botY); ctx.lineTo(xAt(1, i / lanes), botY);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(240,245,255,0.45)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xAt(0, f), topY); ctx.lineTo(xAt(1, f), botY); ctx.stroke();
+  }
   for (const n of notes) {
     if (n.hit) continue;
     const dt = n.time - songTime;
-    if (dt > travel || dt < -0.36) continue;
-    if (dt < 0.36 && dt > -0.15) laneBtnEls[n.lane]?.classList.add("target-glow");
+    if (dt > travel || dt < -0.35) continue;
+    const p = Math.max(0, Math.min(1.04, 1 - dt / travel));
+    const y = topY + (botY - topY) * Math.pow(p, 1.25);
+    const x = xAt(p, (n.lane + 0.5) / lanes);
+    const scale = (0.45 + p * 0.65) * (1 + energy * 0.14);
+    const col = n.missed ? "#ff4757" : inst.colors[n.lane];
 
-    const y = (1 - dt / travel) * hitY;
-    const padX = Math.max(6, laneW * 0.12);
-    const boxW = laneW - padX * 2;
-    const boxH = 38;
-    const x = n.lane * laneW + padX;
+    const tailP = Math.max(0, 1 - (dt + (n.sustain || 0.35)) / travel);
+    const tailY = topY + (botY - topY) * Math.pow(tailP, 1.25);
+    const tailX = xAt(tailP, (n.lane + 0.5) / lanes);
+    const tg = ctx.createLinearGradient(tailX, tailY, x, y);
+    tg.addColorStop(0, "rgba(255,255,255,0)"); tg.addColorStop(1, col);
+    ctx.strokeStyle = tg; ctx.lineWidth = 10 * scale; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(x, y); ctx.stroke();
 
-    ctx.fillStyle = n.missed ? "#ff4757" : "#e879f9";
-    ctx.shadowColor = n.missed ? "rgba(255,71,87,0.7)" : "rgba(217,70,239,0.9)";
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.roundRect(x, y - boxH / 2, boxW, boxH, 10);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.fillStyle = col; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5 * scale;
+    ctx.beginPath(); ctx.arc(x, y, 18 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y, 5 * scale, 0, Math.PI * 2); ctx.fill();
   }
+  sparks = sparks.filter(s => s.life > 0);
+  for (const s of sparks) {
+    ctx.globalAlpha = Math.max(0, s.life / 0.38); ctx.fillStyle = s.color;
+    ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 }
 
 function finishRun() {
-  running = false;
-  stopCustomAudio();
-  const total = Math.max(1, notes.length);
-  const pct = Math.max(0, Math.min(100, Math.round(((hits - misses * 0.25) / total) * 100)));
-  const scoreKey = `${selectedInst}_${selectedTrackId || selectedPhase}`;
-  if (pct > (save.best[scoreKey] || 0)) { save.best[scoreKey] = pct; persist(); refreshLibrary(); renderPhases(); }
-
-  let rank = "Iniciante";
-  if (pct >= 90) rank = "Maestro Brasileiro ★";
-  else if (pct >= 75) rank = "Groove Forte";
-  else if (pct >= 50) rank = "No Ritmo";
-
-  document.getElementById("winSubtitle").textContent = `${titleLabel} • 5 CORREDORES`;
-  document.getElementById("finalPct").textContent = `${pct}%`;
-  document.getElementById("finalRank").textContent = rank;
-  document.getElementById("winHits").textContent = hits;
-  document.getElementById("winMiss").textContent = misses;
-  document.getElementById("winCombo").textContent = maxCombo;
+  running = false; stopMusic(true);
+  const pct = calcPercent(), key = `${selectedInst}_${selectedTrackId || selectedPhase}`;
+  if (pct > (save.best[key] || 0)) { save.best[key] = pct; persist(); refreshTracks(); renderPhases(); }
+  let rank = "Continue Praticando";
+  if (pct >= 90) rank = "Lenda do Groove ★"; else if (pct >= 75) rank = "Mandou Muito Bem"; else if (pct >= 50) rank = "No Ritmo";
+  document.getElementById("winSubtitle").textContent = `${titleLabel} • ${INSTRUMENTS[selectedInst].name}`;
+  document.getElementById("finalPct").textContent = `${pct}%`; document.getElementById("finalRank").textContent = rank;
+  document.getElementById("winHits").textContent = hits; document.getElementById("winMiss").textContent = misses; document.getElementById("winCombo").textContent = maxCombo;
   document.getElementById("winModal").classList.add("active");
 }
 
 function gameLoop(now) {
   if (!running) return;
-  const dt = Math.min(0.05, (now - lastFrame) / 1000);
-  lastFrame = now;
-  songTime += dt;
-
-  for (let i = 0; i < LANE_COUNT; i++) {
-    laneFlash[i] = Math.max(0, laneFlash[i] - dt * 3.8);
-  }
-
+  const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+  songTime += dt; if (flashTimer > 0) flashTimer -= dt;
+  for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; }
   for (const n of notes) {
-    if (!n.hit && !n.missed && songTime - n.time > 0.36) {
-      n.missed = true; misses++; combo = 0; updateScoreHud();
+    if (!n.hit && !n.missed && songTime - n.time > 0.30) {
+      n.missed = true; misses++; combo = 0;
+      document.getElementById("pctHud").textContent = `${calcPercent()}%`; document.getElementById("comboHud").textContent = "0";
     }
   }
-
   document.getElementById("progressBar").style.width = `${Math.min(100, (songTime / duration) * 100)}%`;
   document.getElementById("timeHud").textContent = `${fmtTime(songTime)} / ${fmtTime(duration)}`;
-
-  const prog = Math.min(1, songTime / Math.max(1, duration));
-  let sec = SECTIONS[0].name;
+  const prog = songTime / duration; let sec = "Intro";
   for (const s of SECTIONS) if (prog >= s.at) sec = s.name;
-  const speedMult = (1 + prog * 1.4).toFixed(1);
-  document.getElementById("sectionBadge").textContent = `${sec} • ${speedMult}x`;
-
-  drawStage();
+  document.getElementById("sectionBadge").textContent = sec;
+  drawHighway();
   if (songTime >= duration) { finishRun(); return; }
   rafId = requestAnimationFrame(gameLoop);
 }
 
 // ========== EVENTOS ==========
-document.getElementById("startBtn").onclick = () => startRun();
-document.getElementById("retryBtn").onclick = () => { document.getElementById("winModal").classList.remove("active"); startRun(); };
-document.getElementById("nextPhaseBtn").onclick = () => {
-  document.getElementById("winModal").classList.remove("active");
-  if (selectedTrackId && savedTracks.length > 0) {
-    const idx = savedTracks.findIndex(t => t.id === selectedTrackId);
-    if (idx !== -1 && idx + 1 < savedTracks.length) {
-      selectedTrackId = savedTracks[idx + 1].id;
-    } else {
-      selectedTrackId = null;
-      selectedPhase = 0;
-    }
-  } else {
-    selectedPhase = (selectedPhase + 1) % PHASES.length;
-  }
-  refreshLibrary();
-  renderPhases();
-  startRun();
-};
+document.getElementById("startBtn").onclick = () => startRun(true);
+document.getElementById("retryBtn").onclick = () => { document.getElementById("winModal").classList.remove("active"); startRun(true); };
 document.getElementById("winMenuBtn").onclick = () => { document.getElementById("winModal").classList.remove("active"); showScreen("menu-screen"); };
-document.getElementById("backBtn").onclick = () => { running = false; stopCustomAudio(); if (rafId) cancelAnimationFrame(rafId); showScreen("menu-screen"); };
-document.getElementById("rotateBtn").onclick = async () => {
-  isRotated = !isRotated;
-  gameShell.classList.toggle("rotated", isRotated);
-  try { if (screen.orientation?.lock) await screen.orientation.lock(isRotated ? "landscape" : "portrait"); } catch (_) {}
-  setTimeout(resizeCanvas, 300);
+document.getElementById("backBtn").onclick = () => { running = false; stopMusic(true); if (rafId) cancelAnimationFrame(rafId); showScreen("menu-screen"); };
+document.getElementById("toggleMusicBtn").onclick = () => {
+  musicEnabled = !musicEnabled; updateMusicBtn();
+  if (musicEnabled && activeBuffer) playMusicFrom(songTime);
+  else stopMusic(false);
 };
 window.addEventListener("resize", () => { if (running) resizeCanvas(); });
-
 window.addEventListener("keydown", e => {
   if (!running || e.repeat) return;
-  const k = e.key.toLowerCase();
-  const idx = LANE_KEYS.indexOf(k);
-  if (idx !== -1) {
-    if (k === " ") e.preventDefault();
-    triggerLane(idx);
-  }
+  const k = e.key.toLowerCase(), inst = INSTRUMENTS[selectedInst];
+  let idx = inst.keys.indexOf(k); if (idx === -1) idx = inst.alt.indexOf(k);
+  if (idx !== -1) { handleHit(idx); const btn = hexBar.children[idx]; if (btn) { btn.classList.add("active"); setTimeout(() => btn.classList.remove("active"), 130); } }
 });
 </script>
 </body>
 </html>
 
+ 
