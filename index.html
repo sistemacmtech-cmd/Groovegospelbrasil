@@ -340,7 +340,7 @@
 
   if ("serviceWorker" in navigator) {
     const swCode = `
-      const CACHE = "groove-br-pwa-lanes-v2";
+      const CACHE = "groove-br-pwa-lanes-v3";
       self.addEventListener("install", e => {
         e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"])));
         self.skipWaiting();
@@ -449,15 +449,12 @@ function ensureAudio() {
   if (audioCtx.state === "suspended") audioCtx.resume();
 }
 
-// Gera blocos sincronizados com o áudio decodificado:
-// começa devagar (intervalo maior no início) e vai acelerando conforme a música avança!
 function buildProgressiveNotesFromBuffer(decoded) {
   const ch = decoded.getChannelData(0);
   const sr = decoded.sampleRate;
   const dur = decoded.duration;
-  const hop = Math.floor(sr * 0.05); // 50ms por janela
+  const hop = Math.floor(sr * 0.05);
 
-  // 1. Mede a energia (RMS) em cada janela de 50ms e calcula o pico global para funcionar mesmo em áudios baixos
   const energies = [];
   let maxRms = 0.0001;
   for (let i = 0; i + hop < ch.length; i += hop) {
@@ -471,8 +468,6 @@ function buildProgressiveNotesFromBuffer(decoded) {
     energies.push({ time: i / sr, rms });
   }
 
-  // 2. Percorre o áudio colocando blocos nas batidas/variações de energia,
-  // aumentando a frequência dos blocos conforme o progresso da música (0 -> 1)
   const notesOut = [];
   let lastNoteTime = 1.0;
   let prevLane = -1;
@@ -484,10 +479,8 @@ function buildProgressiveNotesFromBuffer(decoded) {
     const { time: t, rms } = energies[k];
     if (t < 1.5 || t > dur - 1.0) continue;
 
-    const progress = Math.min(1, Math.max(0, t / dur)); // 0 no início -> 1 no final
-    // Intervalo mínimo entre blocos: começa devagar (0.85s) e acelera até rápido (0.24s)
+    const progress = Math.min(1, Math.max(0, t / dur));
     const minGap = 0.85 - progress * 0.61;
-    // Intervalo máximo para nunca ficar corredores vazios mesmo em trechos calmos
     const maxGap = 1.35 - progress * 0.85;
 
     const norm = rms / maxRms;
@@ -495,7 +488,6 @@ function buildProgressiveNotesFromBuffer(decoded) {
     const elapsed = t - lastNoteTime;
 
     if ((isPeak && elapsed >= minGap) || elapsed >= maxGap) {
-      // Escolhe corredor variando conforme a energia da música
       let lane = (pattern[stepIdx % pattern.length] + Math.floor(norm * 5)) % LANE_COUNT;
       if (lane === prevLane) lane = (lane + 1) % LANE_COUNT;
 
@@ -529,7 +521,6 @@ async function analyzeAndSaveFile(file) {
   return record;
 }
 
-// Fases nativas também começam devagar e vão acelerando até o fim da fase
 function generatePhaseNotes(phase) {
   const baseStep = 60 / phase.bpm;
   const list = [];
@@ -538,7 +529,6 @@ function generatePhaseNotes(phase) {
 
   while (t < phase.duration - 1.0) {
     const progress = Math.min(1, t / phase.duration);
-    // Começa 1.55x mais lento no início e acelera até 0.65x no final
     const speedFactor = 1.55 - progress * 0.90;
     list.push({
       time: t,
@@ -711,8 +701,6 @@ function resizeCanvas() {
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
 }
 
-// Velocidade de descida dos blocos:
-// começa bem devagar (3.1s do topo até a linha) e vai ficando rápida (1.25s) conforme a música avança
 function getCurrentTravelTime() {
   const prog = Math.min(1, Math.max(0, songTime / Math.max(1, duration)));
   return 3.1 - prog * 1.85;
@@ -728,7 +716,6 @@ async function startRun() {
     const buf = await trk.audioBlob.arrayBuffer();
     const decoded = await audioCtx.decodeAudioData(buf);
 
-    // Sempre gera/garante blocos progressivos a partir do áudio real (corrige músicas antigas salvas sem laneNotes)
     notes = buildProgressiveNotesFromBuffer(decoded);
     if (!trk.laneNotes || trk.laneNotes.length < 10) {
       trk.laneNotes = notes.map(n => ({ time: n.time, lane: n.lane }));
@@ -792,7 +779,6 @@ function triggerLane(lane) {
   updateScoreHud();
 }
 
-// Toque direto nos 5 corredores do canvas
 stageWrap.addEventListener("pointerdown", e => {
   if (!running) return;
   const rect = stageWrap.getBoundingClientRect();
@@ -806,7 +792,8 @@ function drawStage() {
   const h = canvas.height / devicePixelRatio;
   const laneW = w / LANE_COUNT;
   const travel = getCurrentTravelTime();
-  const hitY = h - 22;
+  // Linha de marcação elevada acima da base para facilitar a leitura e o toque
+  const hitY = Math.max(80, h - 86);
 
   ctx.clearRect(0, 0, w, h);
 
@@ -825,18 +812,23 @@ function drawStage() {
     ctx.lineWidth = flash > 0.05 ? 3 : 1.5;
     ctx.strokeRect(x + 3, 1, laneW - 6, h - 2);
 
-    const arcGrad = ctx.createRadialGradient(x + laneW / 2, h, 6, x + laneW / 2, h, laneW * 0.55);
-    arcGrad.addColorStop(0, `rgba(232, 121, 249, ${0.55 + flash * 0.45})`);
+    // Arco de clique alinhado à linha de marcação elevada
+    const arcRadius = Math.min(laneW * 0.46, Math.max(24, h - hitY));
+    const arcGrad = ctx.createRadialGradient(x + laneW / 2, hitY, 6, x + laneW / 2, hitY, arcRadius * 1.25);
+    arcGrad.addColorStop(0, `rgba(232, 121, 249, ${0.65 + flash * 0.35})`);
     arcGrad.addColorStop(1, "rgba(232, 121, 249, 0)");
     ctx.fillStyle = arcGrad;
     ctx.beginPath();
-    ctx.arc(x + laneW / 2, h, laneW * 0.46, Math.PI, 0);
+    ctx.arc(x + laneW / 2, hitY, arcRadius, Math.PI, 0);
     ctx.fill();
   }
 
-  // Linha de clique
-  ctx.fillStyle = "rgba(253, 244, 255, 0.78)";
-  ctx.fillRect(0, hitY, w, 4);
+  // Linha de marcação elevada
+  ctx.shadowColor = "rgba(232, 121, 249, 0.9)";
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = "rgba(253, 244, 255, 0.92)";
+  ctx.fillRect(0, hitY - 2, w, 4);
+  ctx.shadowBlur = 0;
 
   // Blocos descendo pelos 5 corredores
   laneBtnEls.forEach(el => el.classList.remove("target-glow"));
