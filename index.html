@@ -146,7 +146,7 @@
   }
   canvas#gameCanvas { width: 100%; height: 100%; display: block; }
 
-  /* BARRA INFERIOR DE 5 CORREDORES (ESTILO DA FOTO) */
+  /* BARRA INFERIOR DE 5 CORREDORES */
   .lanes-footer {
     width: 100%; max-width: 720px; height: 78px;
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
@@ -179,7 +179,7 @@
     box-shadow: 0 0 18px rgba(217, 70, 239, 0.85);
   }
   .lane-btn.target-glow {
-    box-shadow: inset 0 -10px 0 rgba(232, 121, 249, 0.85);
+    box-shadow: inset 0 -10px 0 rgba(232, 121, 249, 0.9);
   }
 
   .toast {
@@ -218,7 +218,7 @@
 <div id="menu-screen" class="screen active">
   <div class="brand">
     <h1>Groove Brasil PWA Studio</h1>
-    <p>5 Corredores • Biblioteca salva offline (IndexedDB) • Só sai se você excluir</p>
+    <p>5 Corredores • Começa devagar e acelera até passar de fase</p>
   </div>
 
   <div class="card">
@@ -268,7 +268,7 @@
           <button class="btn-secondary" id="backBtn">← Menu</button>
           <button class="btn-secondary" id="rotateBtn">↻ Girar</button>
         </div>
-        <span class="section-badge" id="sectionBadge">Intro</span>
+        <span class="section-badge" id="sectionBadge">Lento • 1.0x</span>
         <div class="hud-stats">
           <div>% <b id="pctVal">0</b></div>
           <div>COMBO <b id="comboVal">0</b></div>
@@ -286,7 +286,7 @@
       <div class="toast" id="toast">ERRO</div>
     </div>
 
-    <!-- 5 CORREDORES (IGUAL À FOTO) -->
+    <!-- 5 CORREDORES -->
     <div class="lanes-footer" id="lanesFooter"></div>
   </div>
 </div>
@@ -294,7 +294,7 @@
 <!-- RESULTADO FINAL -->
 <div class="modal" id="winModal">
   <div class="modal-box">
-    <h2 style="margin:0;color:var(--accent);">Música Finalizada!</h2>
+    <h2 style="margin:0;color:var(--accent);">Fase Concluída!</h2>
     <p id="winSubtitle" style="margin:4px 0 0;color:var(--muted);font-size:0.84rem;"></p>
     <div class="pct-big" id="finalPct">0%</div>
     <div id="finalRank" style="font-weight:800;color:var(--warn);margin-bottom:8px;"></div>
@@ -304,7 +304,8 @@
       <div class="stat-pill"><span>Combo Máx.</span><strong id="winCombo">0</strong></div>
     </div>
     <div class="modal-actions">
-      <button class="btn-primary" id="retryBtn">Tocar Novamente</button>
+      <button class="btn-primary" id="nextPhaseBtn">Próxima Fase ▶</button>
+      <button class="btn-secondary" id="retryBtn">Tocar Novamente</button>
       <button class="btn-secondary" id="winMenuBtn">Voltar ao Menu</button>
     </div>
   </div>
@@ -339,7 +340,7 @@
 
   if ("serviceWorker" in navigator) {
     const swCode = `
-      const CACHE = "groove-br-pwa-lanes-v1";
+      const CACHE = "groove-br-pwa-lanes-v2";
       self.addEventListener("install", e => {
         e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"])));
         self.skipWaiting();
@@ -417,12 +418,11 @@ const PHASES = [
 ];
 
 const SECTIONS = [
-  { at: 0.00, name: "Intro" },
-  { at: 0.16, name: "Verso" },
-  { at: 0.36, name: "Refrão" },
-  { at: 0.58, name: "Ponte" },
-  { at: 0.78, name: "Solo" },
-  { at: 0.90, name: "Final" }
+  { at: 0.00, name: "Início (Devagar)" },
+  { at: 0.20, name: "Aquecendo" },
+  { at: 0.42, name: "Acelerando" },
+  { at: 0.65, name: "Ritmo Forte" },
+  { at: 0.85, name: "Velocidade Máxima" }
 ];
 
 const STORE_KEY = "groove_brasil_studio_scores_v1";
@@ -438,7 +438,7 @@ function fmtTime(sec) {
   return `${Math.floor(sec / 60)}:${sec % 60 < 10 ? "0" : ""}${sec % 60}`;
 }
 
-// ========== WEB AUDIO (APENAS REPRODUÇÃO DA MÚSICA) ==========
+// ========== WEB AUDIO + GERADOR PROGRESSIVO DE BLOCOS ==========
 let audioCtx = null, customSource = null;
 
 function ensureAudio() {
@@ -449,42 +449,72 @@ function ensureAudio() {
   if (audioCtx.state === "suspended") audioCtx.resume();
 }
 
+// Gera blocos sincronizados com o áudio decodificado:
+// começa devagar (intervalo maior no início) e vai acelerando conforme a música avança!
+function buildProgressiveNotesFromBuffer(decoded) {
+  const ch = decoded.getChannelData(0);
+  const sr = decoded.sampleRate;
+  const dur = decoded.duration;
+  const hop = Math.floor(sr * 0.05); // 50ms por janela
+
+  // 1. Mede a energia (RMS) em cada janela de 50ms e calcula o pico global para funcionar mesmo em áudios baixos
+  const energies = [];
+  let maxRms = 0.0001;
+  for (let i = 0; i + hop < ch.length; i += hop) {
+    let sum = 0;
+    for (let j = 0; j < hop; j += 4) {
+      const v = ch[i + j];
+      sum += v * v;
+    }
+    const rms = Math.sqrt(sum / (hop / 4));
+    if (rms > maxRms) maxRms = rms;
+    energies.push({ time: i / sr, rms });
+  }
+
+  // 2. Percorre o áudio colocando blocos nas batidas/variações de energia,
+  // aumentando a frequência dos blocos conforme o progresso da música (0 -> 1)
+  const notesOut = [];
+  let lastNoteTime = 1.0;
+  let prevLane = -1;
+  let prevEnergy = 0;
+  const pattern = [0, 2, 4, 1, 3, 2, 0, 3, 1, 4];
+  let stepIdx = 0;
+
+  for (let k = 0; k < energies.length; k++) {
+    const { time: t, rms } = energies[k];
+    if (t < 1.5 || t > dur - 1.0) continue;
+
+    const progress = Math.min(1, Math.max(0, t / dur)); // 0 no início -> 1 no final
+    // Intervalo mínimo entre blocos: começa devagar (0.85s) e acelera até rápido (0.24s)
+    const minGap = 0.85 - progress * 0.61;
+    // Intervalo máximo para nunca ficar corredores vazios mesmo em trechos calmos
+    const maxGap = 1.35 - progress * 0.85;
+
+    const norm = rms / maxRms;
+    const isPeak = norm > 0.22 && (norm - prevEnergy > 0.04 || norm > 0.45);
+    const elapsed = t - lastNoteTime;
+
+    if ((isPeak && elapsed >= minGap) || elapsed >= maxGap) {
+      // Escolhe corredor variando conforme a energia da música
+      let lane = (pattern[stepIdx % pattern.length] + Math.floor(norm * 5)) % LANE_COUNT;
+      if (lane === prevLane) lane = (lane + 1) % LANE_COUNT;
+
+      notesOut.push({ time: t, lane, hit: false, missed: false });
+      prevLane = lane;
+      lastNoteTime = t;
+      stepIdx++;
+    }
+    prevEnergy = norm;
+  }
+
+  return notesOut;
+}
+
 async function analyzeAndSaveFile(file) {
   ensureAudio();
   const arrayBuf = await file.arrayBuffer();
   const decoded = await audioCtx.decodeAudioData(arrayBuf.slice(0));
-  const ch = decoded.getChannelData(0);
-  const sr = decoded.sampleRate;
-  const win = Math.floor(sr * 0.08);
-  const hop = Math.floor(sr * 0.22);
-
-  const laneNotes = [];
-  let lastT = 1.2, prevLane = -1;
-
-  for (let i = 0; i + win < ch.length; i += hop) {
-    const t = i / sr;
-    if (t < 1.5 || t > decoded.duration - 1.0) continue;
-    let sum = 0;
-    for (let j = 0; j < win; j++) {
-      const v = ch[i + j];
-      sum += v * v;
-    }
-    const rms = Math.sqrt(sum / win);
-    if (rms > 0.08 && t - lastT >= 0.26) {
-      let lane = Math.floor((rms * 47 + i * 0.00013) % LANE_COUNT);
-      if (lane === prevLane) lane = (lane + 1) % LANE_COUNT;
-      laneNotes.push({ time: t, lane });
-      prevLane = lane;
-      lastT = t;
-    }
-  }
-
-  if (laneNotes.length < 12) {
-    let k = 0;
-    for (let t = 1.8; t < decoded.duration - 1.0; t += 0.45) {
-      laneNotes.push({ time: t, lane: k++ % LANE_COUNT });
-    }
-  }
+  const laneNotes = buildProgressiveNotesFromBuffer(decoded).map(n => ({ time: n.time, lane: n.lane }));
 
   const record = {
     id: "trk_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
@@ -499,19 +529,24 @@ async function analyzeAndSaveFile(file) {
   return record;
 }
 
+// Fases nativas também começam devagar e vão acelerando até o fim da fase
 function generatePhaseNotes(phase) {
-  const step = 60 / phase.bpm;
+  const baseStep = 60 / phase.bpm;
   const list = [];
   let t = 1.8, idx = 0;
   const pattern = [0, 2, 4, 2, 1, 3, 2, 4, 1, 0];
+
   while (t < phase.duration - 1.0) {
+    const progress = Math.min(1, t / phase.duration);
+    // Começa 1.55x mais lento no início e acelera até 0.65x no final
+    const speedFactor = 1.55 - progress * 0.90;
     list.push({
       time: t,
       lane: pattern[(idx + Math.floor(idx / 8)) % pattern.length],
       hit: false,
       missed: false
     });
-    t += step;
+    t += Math.max(0.24, baseStep * speedFactor);
     idx++;
   }
   return list;
@@ -561,7 +596,7 @@ async function refreshLibrary() {
     div.innerHTML = `
       <div>
         <div class="phase-name">🎵 ${t.name}</div>
-        <div class="phase-meta">${fmtTime(t.duration)} • ${count} blocos</div>
+        <div class="phase-meta">${fmtTime(t.duration)} • ${count > 0 ? count + " blocos" : "Pronta para tocar"}</div>
       </div>
       <div class="phase-right">
         <span>${best !== undefined ? best + "%" : "Salva"}</span>
@@ -676,6 +711,13 @@ function resizeCanvas() {
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
 }
 
+// Velocidade de descida dos blocos:
+// começa bem devagar (3.1s do topo até a linha) e vai ficando rápida (1.25s) conforme a música avança
+function getCurrentTravelTime() {
+  const prog = Math.min(1, Math.max(0, songTime / Math.max(1, duration)));
+  return 3.1 - prog * 1.85;
+}
+
 async function startRun() {
   ensureAudio();
   stopCustomAudio();
@@ -685,9 +727,15 @@ async function startRun() {
     if (!trk) { selectedTrackId = null; return startRun(); }
     const buf = await trk.audioBlob.arrayBuffer();
     const decoded = await audioCtx.decodeAudioData(buf);
-    const srcNotes = trk.laneNotes || [];
-    notes = srcNotes.map(n => ({ time: n.time, lane: n.lane % LANE_COUNT, hit: false, missed: false }));
-    duration = trk.duration;
+
+    // Sempre gera/garante blocos progressivos a partir do áudio real (corrige músicas antigas salvas sem laneNotes)
+    notes = buildProgressiveNotesFromBuffer(decoded);
+    if (!trk.laneNotes || trk.laneNotes.length < 10) {
+      trk.laneNotes = notes.map(n => ({ time: n.time, lane: n.lane }));
+      dbSaveTrack(trk).then(refreshLibrary).catch(() => {});
+    }
+
+    duration = decoded.duration;
     titleLabel = `🎵 ${trk.name}`;
 
     customSource = audioCtx.createBufferSource();
@@ -732,7 +780,7 @@ function triggerLane(lane) {
   for (const n of notes) {
     if (n.hit || n.missed || n.lane !== lane) continue;
     const d = Math.abs(n.time - songTime);
-    if (d < 0.32 && d < bestDiff) { bestDiff = d; match = n; }
+    if (d < 0.34 && d < bestDiff) { bestDiff = d; match = n; }
   }
   if (match) {
     match.hit = true; hits++; combo++; maxCombo = Math.max(maxCombo, combo);
@@ -757,12 +805,12 @@ function drawStage() {
   const w = canvas.width / devicePixelRatio;
   const h = canvas.height / devicePixelRatio;
   const laneW = w / LANE_COUNT;
-  const travel = 2.2;
+  const travel = getCurrentTravelTime();
   const hitY = h - 22;
 
   ctx.clearRect(0, 0, w, h);
 
-  // Fundo escuro com fileiras estilo foto
+  // 5 Corredores estilo da foto
   for (let i = 0; i < LANE_COUNT; i++) {
     const x = i * laneW;
     const flash = laneFlash[i];
@@ -773,12 +821,10 @@ function drawStage() {
     ctx.fillStyle = grad;
     ctx.fillRect(x + 3, 0, laneW - 6, h);
 
-    // Borda da fileira (igual à moldura da foto)
     ctx.strokeStyle = flash > 0.05 ? "rgba(250, 232, 255, 0.95)" : "rgba(232, 121, 249, 0.42)";
     ctx.lineWidth = flash > 0.05 ? 3 : 1.5;
     ctx.strokeRect(x + 3, 1, laneW - 6, h - 2);
 
-    // Arco de clique na base (inspirado na foto)
     const arcGrad = ctx.createRadialGradient(x + laneW / 2, h, 6, x + laneW / 2, h, laneW * 0.55);
     arcGrad.addColorStop(0, `rgba(232, 121, 249, ${0.55 + flash * 0.45})`);
     arcGrad.addColorStop(1, "rgba(232, 121, 249, 0)");
@@ -789,32 +835,32 @@ function drawStage() {
   }
 
   // Linha de clique
-  ctx.fillStyle = "rgba(253, 244, 255, 0.72)";
+  ctx.fillStyle = "rgba(253, 244, 255, 0.78)";
   ctx.fillRect(0, hitY, w, 4);
 
-  // Quadrados descendo pelos 5 corredores
+  // Blocos descendo pelos 5 corredores
   laneBtnEls.forEach(el => el.classList.remove("target-glow"));
   for (const n of notes) {
     if (n.hit) continue;
     const dt = n.time - songTime;
-    if (dt > travel || dt < -0.35) continue;
-    if (dt < 0.34 && dt > -0.15) laneBtnEls[n.lane]?.classList.add("target-glow");
+    if (dt > travel || dt < -0.36) continue;
+    if (dt < 0.36 && dt > -0.15) laneBtnEls[n.lane]?.classList.add("target-glow");
 
     const y = (1 - dt / travel) * hitY;
     const padX = Math.max(6, laneW * 0.12);
     const boxW = laneW - padX * 2;
-    const boxH = 34;
+    const boxH = 38;
     const x = n.lane * laneW + padX;
 
     ctx.fillStyle = n.missed ? "#ff4757" : "#e879f9";
-    ctx.shadowColor = n.missed ? "rgba(255,71,87,0.7)" : "rgba(217,70,239,0.85)";
-    ctx.shadowBlur = 12;
+    ctx.shadowColor = n.missed ? "rgba(255,71,87,0.7)" : "rgba(217,70,239,0.9)";
+    ctx.shadowBlur = 14;
     ctx.beginPath();
-    ctx.roundRect(x, y - boxH / 2, boxW, boxH, 9);
+    ctx.roundRect(x, y - boxH / 2, boxW, boxH, 10);
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.lineWidth = 2;
     ctx.stroke();
   }
@@ -853,17 +899,19 @@ function gameLoop(now) {
   }
 
   for (const n of notes) {
-    if (!n.hit && !n.missed && songTime - n.time > 0.34) {
+    if (!n.hit && !n.missed && songTime - n.time > 0.36) {
       n.missed = true; misses++; combo = 0; updateScoreHud();
     }
   }
 
   document.getElementById("progressBar").style.width = `${Math.min(100, (songTime / duration) * 100)}%`;
   document.getElementById("timeHud").textContent = `${fmtTime(songTime)} / ${fmtTime(duration)}`;
-  const prog = songTime / duration;
-  let sec = "Intro";
+
+  const prog = Math.min(1, songTime / Math.max(1, duration));
+  let sec = SECTIONS[0].name;
   for (const s of SECTIONS) if (prog >= s.at) sec = s.name;
-  document.getElementById("sectionBadge").textContent = sec;
+  const speedMult = (1 + prog * 1.4).toFixed(1);
+  document.getElementById("sectionBadge").textContent = `${sec} • ${speedMult}x`;
 
   drawStage();
   if (songTime >= duration) { finishRun(); return; }
@@ -873,6 +921,23 @@ function gameLoop(now) {
 // ========== EVENTOS ==========
 document.getElementById("startBtn").onclick = () => startRun();
 document.getElementById("retryBtn").onclick = () => { document.getElementById("winModal").classList.remove("active"); startRun(); };
+document.getElementById("nextPhaseBtn").onclick = () => {
+  document.getElementById("winModal").classList.remove("active");
+  if (selectedTrackId && savedTracks.length > 0) {
+    const idx = savedTracks.findIndex(t => t.id === selectedTrackId);
+    if (idx !== -1 && idx + 1 < savedTracks.length) {
+      selectedTrackId = savedTracks[idx + 1].id;
+    } else {
+      selectedTrackId = null;
+      selectedPhase = 0;
+    }
+  } else {
+    selectedPhase = (selectedPhase + 1) % PHASES.length;
+  }
+  refreshLibrary();
+  renderPhases();
+  startRun();
+};
 document.getElementById("winMenuBtn").onclick = () => { document.getElementById("winModal").classList.remove("active"); showScreen("menu-screen"); };
 document.getElementById("backBtn").onclick = () => { running = false; stopCustomAudio(); if (rafId) cancelAnimationFrame(rafId); showScreen("menu-screen"); };
 document.getElementById("rotateBtn").onclick = async () => {
