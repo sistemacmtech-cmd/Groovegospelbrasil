@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -362,7 +361,7 @@
 
   if ("serviceWorker" in navigator) {
     const swCode = `
-      const CACHE = "groove-br-pwa-v2";
+      const CACHE = "groove-br-pwa-v3";
       self.addEventListener("install", e => {
         e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"])));
         self.skipWaiting();
@@ -486,8 +485,8 @@ const STORE_KEY = "groove_brasil_studio_scores_v1";
 let save = JSON.parse(localStorage.getItem(STORE_KEY) || '{"best":{}}');
 let selectedInst = "bass";
 let selectedPhase = 0;
-let savedTracks = [];        // lista carregada do IndexedDB
-let selectedTrackId = null;  // se !== null, joga a música da galeria salva
+let savedTracks = [];
+let selectedTrackId = null;
 let activeDecodedBuffer = null;
 
 function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(save)); }
@@ -496,10 +495,9 @@ function fmtTime(sec) {
   return `${Math.floor(sec / 60)}:${sec % 60 < 10 ? "0" : ""}${sec % 60}`;
 }
 function midiToName(midi) { return NOTE_NAMES[midi % 12]; }
-function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
 
-// ========== WEB AUDIO (4 INSTRUMENTOS) ==========
-let audioCtx = null, customSource = null, noiseBuffer = null;
+// ========== WEB AUDIO (APENAS ÁUDIO DA MÚSICA, SEM BARULHO NAS TECLAS) ==========
+let audioCtx = null, customSource = null;
 
 function ensureAudio() {
   if (!audioCtx) {
@@ -507,97 +505,6 @@ function ensureAudio() {
     audioCtx = new AC();
   }
   if (audioCtx.state === "suspended") audioCtx.resume();
-  if (!noiseBuffer) {
-    const len = audioCtx.sampleRate * 1.5;
-    noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-  }
-}
-
-function playDrumSound(padId, vol = 0.45) {
-  ensureAudio();
-  const now = audioCtx.currentTime;
-  if (padId === "kickL" || padId === "kickR") {
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.frequency.setValueAtTime(padId === "kickL" ? 145 : 155, now);
-    osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
-    g.gain.setValueAtTime(vol * 1.2, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    osc.connect(g); g.connect(audioCtx.destination);
-    osc.start(now); osc.stop(now + 0.23);
-    return;
-  }
-  if (padId === "snare") {
-    const n = audioCtx.createBufferSource(); n.buffer = noiseBuffer;
-    const hp = audioCtx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.setValueAtTime(900, now);
-    const ng = audioCtx.createGain(); ng.gain.setValueAtTime(vol * 0.7, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    n.connect(hp); hp.connect(ng); ng.connect(audioCtx.destination); n.start(now); n.stop(now + 0.19);
-    const o = audioCtx.createOscillator(), og = audioCtx.createGain();
-    o.frequency.setValueAtTime(195, now); o.frequency.exponentialRampToValueAtTime(110, now + 0.08);
-    og.gain.setValueAtTime(vol * 0.5, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-    o.connect(og); og.connect(audioCtx.destination); o.start(now); o.stop(now + 0.1);
-    return;
-  }
-  if (padId === "floor" || padId === "tom1" || padId === "tom2") {
-    const p = { floor: 72, tom1: 125, tom2: 165 }[padId];
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.setValueAtTime(p * 1.4, now); o.frequency.exponentialRampToValueAtTime(p, now + 0.22);
-    g.gain.setValueAtTime(vol * 0.9, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.29);
-    return;
-  }
-  const n = audioCtx.createBufferSource(); n.buffer = noiseBuffer;
-  const f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
-  const cfg = {
-    closeHH: { type: "highpass", freq: 6500, dur: 0.07, gain: 0.35 },
-    openHH:  { type: "highpass", freq: 5200, dur: 0.42, gain: 0.38 },
-    splash:  { type: "bandpass", freq: 4800, dur: 0.38, gain: 0.42 },
-    crashL:  { type: "highpass", freq: 3200, dur: 0.85, gain: 0.46 },
-    crashR:  { type: "highpass", freq: 3600, dur: 0.92, gain: 0.46 },
-    ride:    { type: "bandpass", freq: 5600, dur: 0.55, gain: 0.36 }
-  }[padId] || { type: "highpass", freq: 4000, dur: 0.3, gain: 0.35 };
-  f.type = cfg.type; f.frequency.setValueAtTime(cfg.freq, now);
-  g.gain.setValueAtTime(vol * cfg.gain, now); g.gain.exponentialRampToValueAtTime(0.001, now + cfg.dur);
-  n.connect(f); f.connect(g); g.connect(audioCtx.destination); n.start(now); n.stop(now + cfg.dur + 0.02);
-}
-
-function playMelodicSound(midi, isError = false) {
-  ensureAudio();
-  const now = audioCtx.currentTime;
-  if (isError) {
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = "sawtooth"; o.frequency.setValueAtTime(120, now); o.frequency.exponentialRampToValueAtTime(52, now + 0.16);
-    g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.19);
-    return;
-  }
-  const vol = selectedTrackId ? 0.16 : 0.32;
-  const freq = midiToFreq(midi);
-  if (selectedInst === "bass") {
-    const o = audioCtx.createOscillator(), sub = audioCtx.createOscillator();
-    const lp = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
-    o.type = "triangle"; sub.type = "sine";
-    o.frequency.setValueAtTime(freq * 0.5, now); sub.frequency.setValueAtTime(freq * 0.25, now);
-    lp.type = "lowpass"; lp.frequency.setValueAtTime(640, now);
-    g.gain.setValueAtTime(vol * 1.25, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-    o.connect(lp); sub.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
-    o.start(now); sub.start(now); o.stop(now + 0.47); sub.stop(now + 0.47);
-  } else if (selectedInst === "guitar") {
-    const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
-    const bp = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
-    o1.type = "sawtooth"; o2.type = "triangle";
-    o1.frequency.setValueAtTime(freq, now); o2.frequency.setValueAtTime(freq * 1.498, now);
-    bp.type = "bandpass"; bp.frequency.setValueAtTime(1500, now);
-    g.gain.setValueAtTime(vol * 0.78, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-    o1.connect(bp); o2.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
-    o1.start(now); o2.start(now); o1.stop(now + 0.4); o2.stop(now + 0.4);
-  } else {
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.48);
-  }
 }
 
 // ========== DETECTOR DE PITCH / NOTAS REAIS ==========
@@ -942,9 +849,10 @@ function triggerMidi(midi) {
   }
   if (match) {
     match.hit = true; hits++; combo++; maxCombo = Math.max(maxCombo, combo);
-    playMelodicSound(midi, false); showToast(midiToName(midi), true);
+    showToast(midiToName(midi), true);
   } else {
-    misses++; combo = 0; playMelodicSound(midi, true); showToast(`Errou (${midiToName(midi)})`, false);
+    misses++; combo = 0;
+    showToast(`Errou (${midiToName(midi)})`, false);
   }
   updateScoreHud();
 }
@@ -961,9 +869,10 @@ function triggerDrum(drumId) {
   }
   if (match) {
     match.hit = true; hits++; combo++; maxCombo = Math.max(maxCombo, combo);
-    playDrumSound(drumId, 0.52); showToast(drumId.toUpperCase(), true);
+    showToast(drumId.toUpperCase(), true);
   } else {
-    misses++; combo = 0; playDrumSound(drumId, 0.25); showToast("Fora do tempo", false);
+    misses++; combo = 0;
+    showToast("Fora do tempo", false);
   }
   updateScoreHud();
 }
@@ -1106,4 +1015,4 @@ window.addEventListener("keydown", e => {
 </script>
 </body>
 </html>
- 
+
